@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>نظام المشتريات والمخازن المتكامل v17.1</title>
+  <style>
+    :root { --accent: #0f766e; --bg: #f1f5f9; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header { background: #0f172a; color: #fff; padding: 12px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    .role-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .badge { background: var(--accent); padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.88rem; }
+    .sync-badge { background: #0284c7; padding: 4px 9px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; }
+    .mode-bar { background: #fff3cd; color: #0f172a; padding: 9px 16px; text-align: center; border-bottom: 1px solid #facc15; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+    input, select, textarea, button { padding: 7px 10px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.86rem; }
+    button { background: var(--accent); color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sec { background: #475569; }
+    .btn-blue { background: #0284c7; }
+    .btn-warn { background: #d97706; }
+    .btn-danger { background: #dc2626; }
+    .btn-purple { background: #7c3aed; }
+    nav { background: #e2e8f0; padding: 9px 18px; display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); }
+    nav button { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    nav button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    main { padding: 18px; max-width: 1400px; margin: auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .hidden { display: none !important; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+    .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+    .kpi .num { font-size: 1.1rem; font-weight: bold; color: var(--accent); margin-top: 4px; }
+    .kpi-audit-alert { background: #fef2f2; border-color: #fca5a5; }
+    .kpi-audit-alert .num { color: #dc2626; }
+    .kpi-pay-alert { background: #f5f3ff; border-color: #c4b5fd; }
+    .kpi-pay-alert .num { color: #5b21b6; }
+    .alert-banner { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-weight: bold; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .alert-banner.urgent { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .stock-check { padding: 8px 12px; border-radius: 8px; font-size: 0.86rem; font-weight: bold; margin-bottom: 10px; border: 1px solid var(--border); background: #f8fafc; }
+    .stock-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .stock-low { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.82rem; }
+    th, td { border: 1px solid var(--border); padding: 6px; text-align: center; vertical-align: middle; }
+    th { background: #f1f5f9; }
+    .status-pill { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: bold; display: inline-block; }
+    .st-pending { background: #fee2e2; color: #991b1b; }
+    .st-approved { background: #fef3c7; color: #92400e; }
+    .st-ready-issue { background: #ccfbf1; color: #115e59; }
+    .st-awarded { background: #dbeafe; color: #1e40af; }
+    .st-received { background: #ffe4e6; color: #9f1239; }
+    .st-incomplete { background: #ffedd5; color: #9a3412; }
+    .st-audited { background: #ede9fe; color: #5b21b6; }
+    .st-paid { background: #d1fae5; color: #065f46; }
+    .st-rejected { background: #e2e8f0; color: #475569; }
+    .st-fast { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; }
+    .st-locked { background: #f1f5f9; color: #334155; border: 1px solid #94a3b8; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; }
+    .row-form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 9999; align-items: center; justify-content: center; }
+    .modal-box { background: #fff; padding: 20px; border-radius: 10px; width: 380px; text-align: right; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+    .modal-box input { width: 100%; margin: 6px 0 12px; }
+    .rep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .rep-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .hint-box { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; margin-bottom: 12px; }
+    .warn-box { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; margin-bottom: 12px; font-weight: bold; }
+    .best-quote { background: #ecfdf5; font-weight: bold; }
+    .sig-line { display:inline-block; min-width:85px; border-bottom:1px dashed #334155; padding:0 4px; }
+    .print-header { display: none; text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 14px; }
+    @media print {
+      header, nav, .mode-bar, .no-print, .alert-banner { display: none !important; }
+      body { background: #fff; }
+      .card { border: none; padding: 0; margin: 0; }
+      .print-header { display: block !important; }
+      .print-hide { display: none !important; }
+    }
+
+    .sync-time { color: #cbd5e1; font-size: 0.76rem; margin-right: 4px; }
+    .urg-urgent { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 2px 7px; border-radius: 999px; font-size: 0.73rem; font-weight: bold; }
+    .urg-defer { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 2px 7px; border-radius: 999px; font-size: 0.73rem; font-weight: bold; }
+    .fin-yes { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 2px 7px; border-radius: 999px; font-size: 0.73rem; font-weight: bold; }
+    .fin-no { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 2px 7px; border-radius: 999px; font-size: 0.73rem; font-weight: bold; }
+    .tech-ok { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; padding: 2px 7px; border-radius: 999px; font-size: 0.73rem; font-weight: bold; }
+    .tech-wait { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; padding: 2px 7px; border-radius: 999px; font-size: 0.73rem; font-weight: bold; }
+    .ver-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: #f8fafc; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>نظام المشتريات والمخازن المتكامل v17.1 <span class="sync-badge" id="syncStatus">وضع محلي ✓</span> <span class="sync-time" id="lastSyncTime">آخر مزامنة: لم تتم بعد</span></h1>
+  <div class="role-bar">
+    <span>الدور الحالي:</span>
+    <span class="badge" id="currentRoleBadge">مدخل البيانات</span>
+    <input type="password" id="pinInput" placeholder="كلمة السر لتبديل الدور" style="width:170px;">
+    <button onclick="loginByPin()">تبديل الدور</button>
+    <button class="btn-blue" onclick="openPassModal()">تغيير كلمة السر</button>
+  </div>
+</header>
+
+<div class="mode-bar no-print">
+  <span>وضع العمل:</span>
+  <select id="modeSelect" onchange="changeMode(this.value)">
+    <option value="local">محلي (هذا الجهاز)</option>
+    <option value="server">سيرفر (PocketBase / داخل المكتب)</option>
+    <option value="internet">نت (Supabase / أونلاين)</option>
+  </select>
+  <span id="modeText" style="font-weight:bold;"></span>
+  <button class="btn-sec" onclick="openStorageModal()">إعدادات السيرفر والنت</button>
+  <button class="btn-blue" onclick="syncNow()">مزامنة الآن</button>
+</div>
+
+<nav id="mainNav">
+  <button class="active" data-tab="dashboard" onclick="showTab('dashboard', this)">لوحة التحكم</button>
+  <button data-tab="requests" onclick="showTab('requests', this)">طلبات الشراء</button>
+  <button data-tab="catalog" onclick="showTab('catalog', this)">دليل الأصناف والفئات</button>
+  <button data-tab="quotes" onclick="showTab('quotes', this)">عروض الأسعار</button>
+  <button data-tab="suppliers" onclick="showTab('suppliers', this)">سجل الموردين</button>
+  <button data-tab="petty" onclick="showTab('petty', this)">النثريات اليومية</button>
+  <button data-tab="wounded" onclick="showTab('wounded', this)">مشتريات الجرحى</button>
+  <button data-tab="leader" onclick="showTab('leader', this)">العهدة والصلاحيات</button>
+  <button data-tab="inventory" onclick="showTab('inventory', this)">المخازن والجرد</button>
+  <button data-tab="movements" onclick="showTab('movements', this)">سجل حركات المخزون</button>
+  <button data-tab="accounting" onclick="showTab('accounting', this)">المراجعة والتقارير</button>
+  <button data-tab="treasury" onclick="showTab('treasury', this)">الصندوق والصرف</button>
+  <button data-tab="archive" onclick="showTab('archive', this)">الأرشفة</button>
+  <button data-tab="reports" onclick="showTab('reports', this)">التقارير الشاملة</button>
+  <button data-tab="auditlog" onclick="showTab('auditlog', this)">سجل التدقيق</button>
+  <button data-tab="backup" onclick="showTab('backup', this)">النسخ الاحتياطي</button>
+</nav>
+
+<main>
+  <div id="printHeader" class="print-header">
+    <h2 style="margin:0;">تقرير نظام المشتريات والمخازن المتكامل</h2>
+    <div id="printMeta" style="font-size:0.85rem;color:#334155;margin-top:4px;"></div>
+  </div>
+  <div id="alertBanner" class="alert-banner">جاري التحقق من الطلبات...</div>
+
+  <section id="tab-dashboard" class="card">
+    <h2>ملخص الأداء والرقابة</h2>
+    <div class="kpis">
+      <div class="kpi"><div>بانتظار موافقة القيادة</div><div class="num" id="kpiPending">0</div></div>
+      <div class="kpi"><div>معتمدة لاختيار العرض</div><div class="num" id="kpiApproved">0</div></div>
+      <div class="kpi"><div>جاهزة للصرف المباشر</div><div class="num" id="kpiReadyIssue">0</div></div>
+      <div class="kpi"><div>بانتظار التوريد المخزني</div><div class="num" id="kpiAwarded">0</div></div>
+      <div class="kpi" id="kpiAuditSARCard"><div>لمراجعة المحاسب بعد التوريد (SAR)</div><div class="num" id="kpiAuditSAR">0</div></div>
+      <div class="kpi" id="kpiAuditYERCard"><div>لمراجعة المحاسب بعد التوريد (YER)</div><div class="num" id="kpiAuditYER">0</div></div>
+      <div class="kpi" id="kpiPaySARCard"><div>لصرف الصندوق بعد المراجعة (SAR)</div><div class="num" id="kpiPaySAR">0</div></div>
+      <div class="kpi" id="kpiPayYERCard"><div>لصرف الصندوق بعد المراجعة (YER)</div><div class="num" id="kpiPayYER">0</div></div>
+      <div class="kpi"><div>غير مكتمل / موقوف (المحاسب)</div><div class="num" id="kpiIncomplete">0</div></div>
+      <div class="kpi"><div>نثريات بانتظار الاعتماد</div><div class="num" id="kpiPettyPending">0</div></div>
+      <div class="kpi"><div>إجمالي مصروفات SAR</div><div class="num" id="kpiPaidSAR">0</div></div>
+      <div class="kpi"><div>إجمالي مصروفات YER</div><div class="num" id="kpiPaidYER">0</div></div>
+      <div class="kpi"><div>عهدة SAR الحالية</div><div class="num" id="kpiBalanceSAR">0</div></div>
+      <div class="kpi"><div>عهدة YER الحالية</div><div class="num" id="kpiBalanceSEC">0</div></div>
+    </div>
+    <div id="leaderNotesBox" class="card hidden" style="margin-top:14px;background:#fff1f2;border-color:#fda4af;">
+      <h3 style="margin-top:0;color:#9f1239;">ملاحظات المحاسب للقيادة (طلبات غير مكتملة / غير مطابقة)</h3>
+      <ul id="leaderNotesList" style="margin:0;padding-right:18px;"></ul>
+    </div>
+  </section>
+
+  <section id="tab-requests" class="card hidden">
+    <h2>إدارة طلبات الشراء</h2>
+    <div id="addRequestBox" class="row-form no-print">
+      <input id="reqSearch" placeholder="بحث ذكي (فئة أو صنف)..." style="min-width:150px;" oninput="refreshRequestDropdowns()">
+      <select id="reqCategory" style="min-width:140px;" onchange="refreshRequestItems()"></select>
+      <select id="reqItem" style="flex:2;min-width:170px;" onchange="checkStockPreview()"></select>
+      <input id="reqQty" type="number" min="1" value="1" placeholder="الكمية" style="width:85px;" oninput="checkStockPreview()">
+      <input id="reqUnit" placeholder="الوحدة الطالبة" style="flex:1;min-width:120px;">
+      <input id="reqWoundedName" placeholder="اسم الجريح (إن وجد)" style="min-width:140px;">
+      <input id="reqDate" type="date">
+      <button onclick="addRequest()">إضافة طلب شراء</button>
+    </div>
+    <div id="stockPreviewBox" class="stock-check">فحص المخزون: اختر الصنف والكمية لمعرفة التوفر قبل الإضافة.</div>
+    <table>
+      <thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>الفئة</th><th>الصنف</th><th>الجريح</th><th>المطلوبة</th><th>المعتمدة</th><th>الوحدة</th><th>المخزون</th><th>المدير الفني</th><th>الأولوية</th><th>رأي المدير المالي</th><th>الحالة</th><th>إجراء</th></tr></thead>
+      <tbody id="requestsBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-catalog" class="card hidden">
+    <h2>دليل الأصناف والفئات المعتمدة</h2>
+    <div id="addCategoryBox" class="row-form no-print">
+      <input id="newCatName" placeholder="إضافة فئة / بند جديد" style="flex:1;min-width:180px;">
+      <button class="btn-blue" onclick="addCategory()">إضافة فئة</button>
+    </div>
+    <div id="addCatalogBox" class="row-form no-print">
+      <input id="catItemName" placeholder="اسم الصنف المعتمد" style="flex:2;min-width:180px;">
+      <select id="catItemCategory" style="flex:1;min-width:160px;"></select>
+      <label><input type="checkbox" id="catItemExcluded"> صنف مستبعد (يتطلب اعتماد القائد/المفوض)</label>
+      <button onclick="addCatalogItem()">إضافة صنف</button>
+    </div>
+    <h3>إدارة وتعديل الفئات المعتمدة</h3>
+    <table>
+      <thead><tr><th>#</th><th>اسم الفئة</th><th>عدد الأصناف المرتبطة</th><th>إجراء</th></tr></thead>
+      <tbody id="categoriesBody"></tbody>
+    </table>
+    <h3 style="margin-top:16px;">الأصناف المعتمدة</h3>
+    <div class="row-form no-print">
+      <input id="catalogSearch" placeholder="بحث في الدليل..." style="flex:1;min-width:220px;" oninput="renderCatalog()">
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>اسم الصنف</th><th>الفئة</th><th>مستبعد؟</th><th>الرصيد بالمخزن</th><th>إجراء</th></tr></thead>
+      <tbody id="catalogBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-quotes" class="card hidden">
+    <h2>عروض الأسعار واعتماد الشراء (يدعم المسار السريع)</h2>
+    <div id="quoteLowestAlert" class="hint-box">أدخل عروض الأسعار للطلب المعتمد لتحديد أقل سعر تلقائياً.</div>
+    <div id="quoteCustodyWarn" class="warn-box hidden"></div>
+    <div id="addQuoteBox" class="row-form no-print">
+      <select id="qReqId" style="min-width:170px;" onchange="renderQuotesAlert()"></select>
+      <select id="qSupName" style="min-width:170px;"></select>
+      <select id="qCurrency" style="width:95px;" onchange="renderQuotesAlert()">
+        <option value="SAR">SAR</option>
+        <option value="YER">YER</option>
+      </select>
+      <input id="qPrice" type="number" min="0.01" step="0.01" placeholder="سعر الوحدة" style="width:120px;" oninput="renderQuotesAlert()">
+      <input id="qDate" type="date">
+      <select id="qReason" style="min-width:210px;">
+        <option value="أقل سعراً ومطابق للمواصفات">أقل سعراً ومطابق للمواصفات</option>
+        <option value="مطابق للمواصفات المطلوبة وعليه ضمان">مطابق للمواصفات المطلوبة وعليه ضمان</option>
+        <option value="توفر فوري وتسليم عاجل">توفر فوري وتسليم عاجل</option>
+        <option value="مسار سريع - شراء مباشر">مسار سريع - شراء مباشر</option>
+        <option value="خبرة وموثوقية المورد">خبرة وموثوقية المورد</option>
+      </select>
+      <button onclick="addQuote()">إضافة عرض سعر</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>رقم الطلب</th><th>الصنف</th><th>المورد</th><th>تاريخ العرض</th><th>العملة</th>
+          <th>سعر الوحدة</th><th>الكمية</th><th>الإجمالي</th><th>المسار</th><th>سبب الاختيار</th><th>السقف</th><th>إجراء</th>
+        </tr>
+      </thead>
+      <tbody id="quotesBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-suppliers" class="card hidden">
+    <h2>سجل الموردين المعتمدين والتقييم التلقائي</h2>
+    <div id="addSupplierBox" class="row-form no-print">
+      <input id="supName" placeholder="اسم المورد أو المؤسسة" style="flex:2;">
+      <input id="supPhone" placeholder="رقم الهاتف" style="flex:1;">
+      <button onclick="addSupplier()">إضافة مورد</button>
+    </div>
+    <table>
+      <thead><tr><th>الترتيب</th><th>اسم المورد</th><th>رقم التواصل</th><th>عدد العروض</th><th>مرات الاعتماد</th><th>النقاط التلقائية</th><th>التصنيف</th><th>إجراء</th></tr></thead>
+      <tbody id="suppliersBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-petty" class="card hidden">
+    <h2>النثريات اليومية (بدون عروض أسعار أو فواتير — تتطلب اعتماد القائد أو المفوض)</h2>
+    <div id="addPettyBox" class="row-form no-print">
+      <input id="pettyDesc" placeholder="بيان النثرية اليومية" style="flex:2;min-width:200px;">
+      <input id="pettyUnit" placeholder="الوحدة / الجهة" style="min-width:130px;">
+      <select id="pettyCurr" style="width:95px;"><option value="SAR">SAR</option><option value="YER">YER</option></select>
+      <input id="pettyAmt" type="number" min="0.01" step="0.01" placeholder="المبلغ" style="width:120px;">
+      <input id="pettyDate" type="date">
+      <button onclick="addPetty()">إضافة نثرية</button>
+    </div>
+    <div class="row-form no-print">
+      <select id="pettyStatusFilter" onchange="renderPetty()">
+        <option value="all">جميع الحالات</option>
+        <option value="approved">معتمد فقط</option>
+        <option value="pending">بانتظار الاعتماد</option>
+      </select>
+      <select id="pettyCurrFilter" onchange="renderPetty()">
+        <option value="all">كل العملات</option>
+        <option value="SAR">SAR</option>
+        <option value="YER">YER</option>
+      </select>
+      <button class="btn-sec" onclick="exportPettyCSV()">تصدير النثريات CSV</button>
+      <button class="btn-blue" onclick="printPettyReport()">طباعة تقرير النثريات</button>
+    </div>
+    <div id="pettySummaryBox" class="hint-box">إجمالي النثريات المعتمدة: 0 | المعلّقة: 0</div>
+    <table>
+      <thead><tr><th>رقم</th><th>التاريخ</th><th>البيان</th><th>الوحدة</th><th>العملة</th><th>المبلغ</th><th>الحالة</th><th>المعتمد</th><th>إجراء</th></tr></thead>
+      <tbody id="pettyBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-wounded" class="card hidden">
+    <h2>سجل مشتريات الجرحى (من أول يوم دخول إلى آخر يوم)</h2>
+    <div class="row-form no-print">
+      <input id="woundedFilter" placeholder="ابحث باسم الجريح..." style="min-width:240px;" oninput="renderWounded()">
+      <button class="btn-blue" onclick="window.print()">طباعة سجل الجرحى</button>
+    </div>
+    <table>
+      <thead><tr><th>اسم الجريح</th><th>أول يوم</th><th>آخر يوم</th><th>عدد الطلبات</th><th>إجمالي SAR</th><th>إجمالي YER</th><th>التفاصيل</th></tr></thead>
+      <tbody id="woundedBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-leader" class="card hidden">
+    <h2>العهدة وسقف الصلاحيات والتفويضات</h2>
+    <div class="kpis" style="margin-bottom:14px;">
+      <div class="kpi"><div>العهدة الأساسية (SAR)</div><div class="num" id="ldrTotalSAR">0</div></div>
+      <div class="kpi"><div>محجوز قيد الشراء (SAR)</div><div class="num" id="ldrSpentSAR">0</div></div>
+      <div class="kpi"><div>عهدة SAR الحالية</div><div class="num" id="ldrRemainSAR">0</div></div>
+      <div class="kpi"><div>العهدة الأساسية (YER)</div><div class="num" id="ldrTotalSEC">0</div></div>
+      <div class="kpi"><div>محجوز قيد الشراء (YER)</div><div class="num" id="ldrSpentSEC">0</div></div>
+      <div class="kpi"><div>عهدة YER الحالية</div><div class="num" id="ldrRemainSEC">0</div></div>
+      <div class="kpi"><div>سقف نائب القائد (SAR)</div><div class="num" id="ldrDeputySAR">0</div></div>
+      <div class="kpi"><div>سقف نائب القائد (YER)</div><div class="num" id="ldrDeputyYER">0</div></div>
+      <div class="kpi"><div>سقف مدير المشتريات (SAR)</div><div class="num" id="ldrBuyerSAR">0</div></div>
+      <div class="kpi"><div>سقف مدير المشتريات (YER)</div><div class="num" id="ldrBuyerYER">0</div></div>
+      <div class="kpi"><div>سقف الصلاحيات العام (SAR)</div><div class="num" id="ldrLimit">0</div></div>
+      <div class="kpi"><div>سقف المسار السريع (SAR)</div><div class="num" id="ldrFastLimit">0</div></div>
+    </div>
+    <div id="leaderSettingsBox" class="row-form no-print">
+      <label>عهدة SAR:</label><input id="inpCustodySAR" type="number" style="width:115px;">
+      <label>عهدة YER:</label><input id="inpCustodySEC" type="number" style="width:115px;">
+      <label>سعر الصرف (1 SAR =):</label><input id="inpFxRate" type="number" step="0.01" style="width:95px;">
+      <label>سقف عام SAR:</label><input id="inpAuthLimit" type="number" style="width:110px;">
+      <label>سقف عام YER:</label><input id="inpAuthLimitYER" type="number" style="width:120px;">
+      <label>سقف نائب القائد SAR:</label><input id="inpDeputyLimitSAR" type="number" style="width:110px;">
+      <label>سقف نائب القائد YER:</label><input id="inpDeputyLimitYER" type="number" style="width:120px;">
+      <label>سقف المشتريات SAR:</label><input id="inpBuyerLimitSAR" type="number" style="width:110px;">
+      <label>سقف المشتريات YER:</label><input id="inpBuyerLimitYER" type="number" style="width:120px;">
+      <label>سقف المسار السريع (SAR):</label><input id="inpFastTrackLimit" type="number" style="width:115px;">
+      <button onclick="saveLeaderSettings()">حفظ الإعدادات</button>
+    </div>
+
+    <div id="leaderGrantsBox" class="card" style="background:#f8fafc;margin-top:12px;">
+      <h3 style="margin-top:0;">إذونات وتفويضات القائد</h3>
+      <div class="row-form">
+        <label><input type="checkbox" id="permDeputyOpen"> صلاحية مفتوحة (بلا سقف) لنائب القائد</label>
+        <label><input type="checkbox" id="permBuyerOpen"> صلاحية مفتوحة (بلا سقف) لمدير شعبة المشتريات</label>
+      </div>
+      <div class="row-form">
+        <b>تفويض الموافقة على الطلب:</b>
+        <label><input type="checkbox" class="grant-req" value="deputy"> نائب القائد</label>
+        <label><input type="checkbox" class="grant-req" value="buyer"> مدير المشتريات</label>
+        <label><input type="checkbox" class="grant-req" value="accountant"> المحاسب</label>
+      </div>
+      <div class="row-form">
+        <b>تفويض اعتماد الشراء (الإرساء):</b>
+        <label><input type="checkbox" class="grant-buy" value="deputy"> نائب القائد</label>
+        <label><input type="checkbox" class="grant-buy" value="buyer"> مدير المشتريات</label>
+        <label><input type="checkbox" class="grant-buy" value="treasurer"> أمين الصندوق</label>
+      </div>
+      <div class="row-form">
+        <b>اعتماد مستبعدة:</b>
+        <label><input type="checkbox" class="grant-excl" value="deputy"> نائب القائد</label>
+        <label><input type="checkbox" class="grant-excl" value="buyer"> مدير المشتريات</label>
+        <b>| اعتماد الجرد:</b>
+        <label><input type="checkbox" class="grant-inv" value="store"> أمين المخزن</label>
+        <label><input type="checkbox" class="grant-inv" value="accountant"> المحاسب</label>
+        <label><input type="checkbox" class="grant-inv" value="deputy"> نائب القائد</label>
+        <button onclick="saveLeaderGrants()">حفظ صلاحيات القائد</button>
+      </div>
+    </div>
+
+    <div id="adminDelegationBox" class="card" style="background:#eff6ff;margin-top:12px;">
+      <h3 style="margin-top:0;">تفويض مدير النظام (الأرشفة / اعتماد السعر / اعتماد النثريات)</h3>
+      <div class="row-form">
+        <b>الأرشفة:</b>
+        <label><input type="checkbox" class="del-archive" value="accountant"> المحاسب</label>
+        <label><input type="checkbox" class="del-archive" value="store"> أمين المخزن</label>
+        <label><input type="checkbox" class="del-archive" value="treasurer"> أمين الصندوق</label>
+        <label><input type="checkbox" class="del-archive" value="buyer"> مدير المشتريات</label>
+        <label><input type="checkbox" class="del-archive" value="deputy"> نائب القائد</label>
+      </div>
+      <div class="row-form">
+        <b>اعتماد السعر:</b>
+        <label><input type="checkbox" class="del-price" value="buyer"> مدير المشتريات</label>
+        <label><input type="checkbox" class="del-price" value="deputy"> نائب القائد</label>
+        <label><input type="checkbox" class="del-price" value="accountant"> المحاسب</label>
+      </div>
+      <div class="row-form">
+        <b>اعتماد النثريات:</b>
+        <label><input type="checkbox" class="del-petty" value="deputy"> نائب القائد</label>
+        <label><input type="checkbox" class="del-petty" value="buyer"> مدير المشتريات</label>
+        <label><input type="checkbox" class="del-petty" value="treasurer"> أمين الصندوق</label>
+        <button onclick="saveAdminDelegation()">حفظ تفويض المدير</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-inventory" class="card hidden">
+    <h2>المخازن والتوريد والصرف والجرد</h2>
+    <h3>طلبات معتمدة متوفرة في المخزن — جاهزة للصرف المباشر</h3>
+    <table>
+      <thead><tr><th>رقم الطلب</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th><th>اسم المستلم</th><th>تاريخ الصرف</th><th>توقيع المستلم</th><th>إجراء</th></tr></thead>
+      <tbody id="directIssueBody"></tbody>
+    </table>
+    <h3 style="margin-top:18px;">طلبات مرساة بانتظار التوريد المخزني</h3>
+    <table>
+      <thead><tr><th>رقم الطلب</th><th>الصنف</th><th>الكمية</th><th>المورد</th><th>إجراء</th></tr></thead>
+      <tbody id="receivePendingBody"></tbody>
+    </table>
+    <div id="issueSection">
+      <h3 style="margin-top:18px;">أمر صرف مخزني يدوي</h3>
+      <div id="issueBox" class="row-form no-print">
+        <select id="issItem" style="min-width:170px;"></select>
+        <input id="issQty" type="number" min="1" value="1" placeholder="الكمية" style="width:95px;">
+        <input id="issTo" placeholder="الجهة / اسم المستلم" style="min-width:150px;">
+        <input id="issDate" type="date">
+        <input id="issSign" placeholder="توقيع المستلم" style="min-width:140px;">
+        <button class="btn-warn" onclick="issueStock()">تنفيذ أمر الصرف</button>
+      </div>
+    </div>
+    <h3 style="margin-top:18px;">الأرصدة الحالية في المخزن والجرد</h3>
+    <div class="row-form no-print">
+      <input id="stockSearch" placeholder="بحث في المخزون..." style="flex:1;min-width:200px;" oninput="renderStockTable()">
+      <button id="stocktakeBtn" class="btn-blue" onclick="runStocktake()">اعتماد محضر جرد المخزون</button>
+    </div>
+    <table>
+      <thead><tr><th>اسم الصنف</th><th>مستبعد؟</th><th>الوارد</th><th>المنصرف</th><th>الرصيد الفعلي</th></tr></thead>
+      <tbody id="stockBalanceBody"></tbody>
+    </table>
+    <p id="lastStocktake" style="font-size:0.85rem;color:#475569;margin-top:8px;"></p>
+  </section>
+
+  <section id="tab-movements" class="card hidden">
+    <h2>سجل حركات المخزون</h2>
+    <div class="no-print" style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap;">
+      <select id="movFilter" onchange="renderMovements()">
+        <option value="all">جميع الحركات</option>
+        <option value="in">سندات الاستلام (توريد)</option>
+        <option value="out">سندات الصرف</option>
+        <option value="excluded">الأصناف المستبعدة</option>
+      </select>
+      <button class="btn-blue" onclick="window.print()">طباعة سجل الحركات</button>
+    </div>
+    <table>
+      <thead><tr><th>رقم السند</th><th>التاريخ</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>المستلم / المورد</th><th>توقيع المستلم</th><th>المرجع</th><th>بواسطة</th></tr></thead>
+      <tbody id="movementsBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-accounting" class="card hidden">
+    <h2>المراجعة والتدقيق والمطابقة (المحاسب)</h2>
+    <table>
+      <thead><tr><th>رقم الطلب</th><th>الصنف</th><th>المعتمدة / الوارد</th><th>المورد</th><th>مبلغ العرض</th><th>الحالة</th><th>ملاحظة</th><th>إجراء</th></tr></thead>
+      <tbody id="accountingBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-treasury" class="card hidden">
+    <h2>أوامر الصرف وتأثيرها على العهدة (أمين الصندوق)</h2>
+    <div class="row-form no-print">
+      <label>سعر الصرف الحالي (1 SAR =):</label>
+      <input id="trsFxRate" type="number" step="0.01" style="width:110px;">
+      <button class="btn-blue" onclick="updateTreasuryFx()">تحديث سعر الصرف</button>
+      <span>عهدة SAR: <b id="trsBalanceSAR">0</b> | عهدة YER: <b id="trsBalanceSEC">0</b></span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>رقم الطلب</th><th>الصنف</th><th>المورد</th><th>الإجمالي</th>
+          <th>صُرف من عهدة</th><th>سعر الصرف (تاريخي)</th><th>نوع الصرف</th><th>رقم المرجع</th><th>تاريخ الصرف</th><th>المبلغ المصروف</th><th>الحالة</th><th>إجراء</th>
+        </tr>
+      </thead>
+      <tbody id="treasuryBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-archive" class="card hidden">
+    <h2>الأرشفة برقم السجل (للمختص / المفوض)</h2>
+    <div id="archiveFormBox" class="row-form no-print">
+      <input id="arcRecordNo" placeholder="رقم السجل (مثال: ARC-001)" style="min-width:150px;">
+      <select id="arcReqId" style="min-width:180px;"></select>
+      <input id="arcNotes" placeholder="ملاحظات الأرشفة" style="flex:1;min-width:200px;">
+      <button onclick="addArchiveRecord()">أرشفة السجل</button>
+    </div>
+    <div class="row-form no-print">
+      <input id="arcSearch" placeholder="بحث برقم السجل أو الطلب أو الصنف..." style="flex:1;min-width:220px;" oninput="renderArchive()">
+      <button class="btn-sec" onclick="exportArchiveCSV()">تصدير الأرشفة CSV</button>
+    </div>
+    <table>
+      <thead><tr><th>رقم السجل</th><th>رقم الطلب</th><th>الصنف</th><th>التاريخ</th><th>المؤرشف</th><th>ملاحظات</th></tr></thead>
+      <tbody id="archiveBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-reports" class="card hidden">
+    <h2>التقارير الشاملة للنظام</h2>
+    <div class="no-print" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <select id="printReportType">
+        <option value="all">تقرير طلبات الشراء</option>
+        <option value="items">مشتريات الأصناف والوحدات الطالبة</option>
+        <option value="suppliers">تقييم الموردين (من الأفضل للأسوأ)</option>
+        <option value="inventory">حركات المخزون (صرف / استلام / مستبعدة)</option>
+        <option value="wounded">مشتريات الجرحى</option>
+      </select>
+      <button class="btn-blue" onclick="printSelectedReport()">طباعة التقرير المحدد</button>
+      <button onclick="exportReportCSV()">تصدير CSV / Excel</button>
+    </div>
+    <div class="rep-grid" id="repSummaryGrid">
+      <div class="rep-box"><b>إجمالي الطلبات:</b> <span id="repTotalReq">0</span></div>
+      <div class="rep-box" style="color:#b91c1c;"><b>مراجعة المحاسب (SAR):</b> <span id="repAuditSAR">0</span></div>
+      <div class="rep-box" style="color:#b91c1c;"><b>مراجعة المحاسب (YER):</b> <span id="repAuditYER">0</span></div>
+      <div class="rep-box" style="color:#5b21b6;"><b>صرف الصندوق (SAR):</b> <span id="repPaySAR">0</span></div>
+      <div class="rep-box" style="color:#5b21b6;"><b>صرف الصندوق (YER):</b> <span id="repPayYER">0</span></div>
+      <div class="rep-box"><b>مصروفات SAR:</b> <span id="repPaidSAR">0</span></div>
+      <div class="rep-box"><b>مصروفات YER:</b> <span id="repPaidYER">0</span></div>
+    </div>
+
+    <div id="repBlockRequests">
+      <h3>1. تقرير طلبات الشراء</h3>
+      <table>
+        <thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>الصنف</th><th>الوحدة</th><th>المورد</th><th>الإجمالي</th><th>صُرف من</th><th>سعر الصرف</th><th>نوع الصرف</th><th>رقم المرجع</th><th>تاريخ الصرف</th><th>الحالة</th></tr></thead>
+        <tbody id="repRequestsBody"></tbody>
+      </table>
+    </div>
+
+    <div id="repBlockItems">
+      <h3 style="margin-top:18px;">2. تقرير الأصناف والوحدات (نقاط القوة والضعف)</h3>
+      <table>
+        <thead><tr><th>الصنف</th><th>إجمالي المشترى</th><th>الوحدات وتوزيع الكميات</th></tr></thead>
+        <tbody id="repItemsBody"></tbody>
+      </table>
+    </div>
+
+    <div id="repBlockSuppliers">
+      <h3 style="margin-top:18px;">3. تقرير تقييم الموردين (من الأفضل إلى الأسوأ)</h3>
+      <table>
+        <thead><tr><th>الترتيب</th><th>المورد</th><th>النقاط</th><th>التصنيف</th></tr></thead>
+        <tbody id="repSuppliersBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-auditlog" class="card hidden">
+    <h2>سجل التدقيق للعمليات الحساسة (للقراءة فقط)</h2>
+    <div class="row-form no-print">
+      <input id="auditLogSearch" placeholder="بحث في سجل التدقيق..." style="flex:1;min-width:220px;" oninput="renderAuditLog()">
+      <button class="btn-sec" onclick="exportAuditLogCSV()">تصدير السجل CSV</button>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>التاريخ والوقت</th><th>الدور</th><th>العملية</th><th>التفاصيل</th></tr></thead>
+      <tbody id="auditLogBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-backup" class="card hidden">
+    <h2>النسخ الاحتياطي السحابي (Google Drive) والمحلي</h2>
+    <div class="hint-box">
+      <b>ملاحظة الربط:</b> حقل البريد مخصص لحساب جوجل المرجعي (<code>alwiya.hashd@gmail.com</code>)، وحقل الرابط مخصص لرابط نشر <b>Google Apps Script Web App</b> الذي ينتهي بـ <code>/exec</code> والمربوط بالمجلد <code>17suYHHFphDbVuzX0wk5ZshimilssyWkR</code>.
+    </div>
+    <div id="leaderBackupDelegation" class="card" style="background:#f8fafc;margin-bottom:14px;">
+      <h3 style="margin-top:0;">تفويض صلاحية النسخ الاحتياطي</h3>
+      <div class="row-form">
+        <label><input type="checkbox" class="bk-role" value="entry"> مدخل البيانات</label>
+        <label><input type="checkbox" class="bk-role" value="treasurer"> أمين الصندوق</label>
+        <label><input type="checkbox" class="bk-role" value="accountant"> المحاسب</label>
+        <label><input type="checkbox" class="bk-role" value="store"> أمين المخزن</label>
+        <label><input type="checkbox" class="bk-role" value="buyer"> مدير شعبة المشتريات</label>
+        <label><input type="checkbox" class="bk-role" value="deputy"> نائب القائد</label>
+      </div>
+      <div class="row-form">
+        <div style="flex:1;min-width:220px;background:#f1f5f9;padding:8px;border-radius:8px">alwiya.hashd@gmail.com</div><input type="hidden" id="bkGoogleEmail" value="alwiya.hashd@gmail.com">
+        <div style="flex:2;min-width:260px;background:#f1f5f9;padding:8px;border-radius:8px;overflow:hidden">https://script.google.com/macros/s/AKfycbxXrV0j6j6LnGnbbNyg-5VKPXSTRbUN_Yn8cpuL6DL7Y3yXOnn1DxVrcrNLbhOA_QNB/exec</div><input type="hidden" id="bkWebhookUrl" value="https://script.google.com/macros/s/AKfycbxXrV0j6j6LnGnbbNyg-5VKPXSTRbUN_Yn8cpuL6DL7Y3yXOnn1DxVrcrNLbhOA_QNB/exec">
+        <button type="button" onclick="saveBackupDelegation()">حفظ التفويض</button>
+      </div>
+    </div>
+    <div id="backupActionsBox" class="row-form">
+      <button type="button" class="btn-blue" onclick="backupToGoogleDrive()">رفع نسخة احتياطية إلى Google Drive</button>
+      <button class="btn-purple" onclick="openRestoreModal()">استعادة نسخة (اختيار النسخة)</button>
+      <button class="btn-sec" onclick="exportBackup()">تنزيل نسخة محلية (JSON)</button>
+      <label class="btn-sec" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:7px 10px;border-radius:6px;color:#fff;font-weight:bold;">
+        استيراد نسخة محلية (JSON)
+        <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(this)">
+      </label>
+      <button id="clearDataBtn" class="btn-danger" onclick="clearDataOnly()">تصفير البيانات</button>
+    </div>
+    <p id="lastBackupInfo" style="font-size:0.85rem;color:#475569;margin-top:8px;"></p>
+    <div id="localSnapshotsBox" class="card" style="background:#f8fafc;margin-top:12px;"><h3 style="margin-top:0;">سجل النسخ المحفوظة محلياً (للاستعادة الفورية)</h3><div id="localSnapshotsList"></div></div>
+  </section>
+</main>
+
+
+<div id="restoreModal" class="modal-bg">
+  <div class="modal-box" style="width:540px;max-width:95vw;max-height:85vh;overflow:auto;">
+    <h3 style="margin-top:0;">اختيار النسخة المراد استعادتها</h3>
+    <div class="hint-box" style="margin-bottom:10px;">اختر نسخة من النسخ المحلية المحفوظة تلقائياً أو من النسخة السحابية (Drive) إن توفرت.</div>
+    <div id="restoreVersionList"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="btn-blue" onclick="fetchDriveVersionForModal()">جلب نسخة Drive وإضافتها للقائمة</button>
+      <button class="btn-sec" onclick="closeRestoreModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div id="roleGateModal" class="modal-bg">
+  <div class="modal-box">
+    <h3 id="roleGateTitle" style="margin-top:0;">التحقق من كلمة المرور</h3>
+    <p id="roleGateDesc" style="font-size:0.85rem;color:#475569;margin-top:0;"></p>
+    <label>كلمة المرور:</label>
+    <input id="roleGateInput" type="password" placeholder="أدخل كلمة المرور">
+    <div style="display:flex;gap:8px;">
+      <button id="roleGateConfirmBtn">تأكيد</button>
+      <button class="btn-sec" onclick="closeRoleGateModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="leaderTechModal" class="modal-bg">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">تفعيل مراجعة المدير الفني للطلب</h3>
+    <p id="leaderTechReqInfo" style="font-size:0.86rem;color:#334155;"></p>
+    <label style="display:flex;align-items:center;gap:6px;margin-bottom:12px;">
+      <input type="checkbox" id="leaderNeedTechCheck" checked>
+      <span>هل يحتاج هذا الطلب إلى موافقة المدير الفني؟</span>
+    </label>
+    <div style="display:flex;gap:8px;">
+      <button onclick="confirmLeaderTechSetting()">حفظ التفعيل</button>
+      <button class="btn-sec" onclick="closeLeaderTechModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="storageModal" class="modal-bg">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">إعدادات السيرفر والنت</h3>
+    <label>عنوان PocketBase:</label><input id="cfgPbUrl" placeholder="http://192.168.1.10:8090">
+    <label>اسم المجموعة:</label><input id="cfgPbCollection" placeholder="system_state">
+    <label>معرف السجل:</label><input id="cfgPbRecordId" placeholder="اختياري">
+    <label>رابط Supabase REST:</label><input id="cfgSbUrl" placeholder="https://xxxx.supabase.co/rest/v1/system_state">
+    <label>مفتاح Supabase:</label><input id="cfgSbKey" placeholder="eyJ...">
+    <label>معرف الصف:</label><input id="cfgSbRowId" placeholder="main">
+    <div style="display:flex;gap:8px;">
+      <button onclick="saveStorageConfig()">حفظ الإعدادات</button>
+      <button class="btn-sec" onclick="closeStorageModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div id="passModal" class="modal-bg">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">تغيير كلمة السر لدورك</h3>
+    <label>الحالية:</label><input id="oldPassInput" type="password">
+    <label>الجديدة:</label><input id="newPassInput" type="password">
+    <label>التأكيد:</label><input id="confirmPassInput" type="password">
+    <div style="display:flex;gap:8px;">
+      <button onclick="saveNewPassword()">حفظ التغيير</button>
+      <button class="btn-sec" onclick="closePassModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_STORAGE_CFG = { pbUrl: "http://192.168.1.10:8090", pbCollection: "system_state", pbRecordId: "", sbUrl: "", sbKey: "", sbRowId: "main", autoSyncSec: 7 };
+  const DEFAULT_PASSWORDS = { admin: "791645", leader: "1111001", deputy: "7777007", entry: "2222002", buyer: "3333003", store: "4444004", accountant: "5555005", treasurer: "6666006" };
+  const ROLE_LABELS = { admin: "مدير النظام", leader: "القائد العام", deputy: "نائب القائد", entry: "مدخل البيانات", buyer: "مدير شعبة المشتريات", store: "أمين المخزن", accountant: "المحاسب", treasurer: "أمين الصندوق" };
+  const ROLE_TABS = {
+    admin: ["dashboard","requests","catalog","quotes","suppliers","petty","wounded","leader","inventory","movements","accounting","treasury","archive","reports","auditlog","backup"],
+    leader: ["dashboard","requests","catalog","quotes","suppliers","petty","wounded","leader","inventory","movements","accounting","treasury","archive","reports","auditlog","backup"],
+    deputy: ["dashboard","requests","catalog","quotes","suppliers","petty","wounded","leader","inventory","movements","reports"],
+    entry: ["dashboard","requests","catalog","quotes","suppliers","petty","wounded"],
+    buyer: ["dashboard","catalog","quotes","suppliers","petty","leader","inventory","movements","reports"],
+    store: ["dashboard","catalog","inventory","movements"],
+    accountant: ["dashboard","accounting","movements","reports"],
+    treasurer: ["dashboard","treasury","petty","reports"]
+  };
+  const STATUS_TEXT = {
+    pending: ["st-pending","بانتظار القيادة"],
+    approved: ["st-approved","معتمد (للمشتريات)"],
+    ready_issue: ["st-ready-issue","جاهز للصرف"],
+    awarded: ["st-awarded","بانتظار التوريد"],
+    received: ["st-received","لمراجعة المحاسب"],
+    incomplete: ["st-incomplete","غير مكتمل / موقوف"],
+    audited: ["st-audited","للصرف بعد المراجعة"],
+    paid: ["st-paid","مكتمل"],
+    rejected: ["st-rejected","مرفوض"]
+  };
+
+  let storageCfg = { ...DEFAULT_STORAGE_CFG };
+  let rolePasswords = { ...DEFAULT_PASSWORDS };
+  let currentRole = "entry";
+  let workMode = localStorage.getItem("workMode") || "local";
+  let settings = {
+    primaryCurrency: "SAR",
+    secondaryCurrency: "YER",
+    fxRate: 1,
+    totalCustodySAR: 500000,
+    totalCustodySEC: 0,
+    authLimit: 50000,
+    fastTrackLimit: 5000,
+    lastStocktake: "لم يتم عمل جرد بعد.",
+    deputyOpen: false,
+    buyerOpen: false,
+    reqApprovers: ["leader", "admin", "deputy"],
+    purchaseApprovers: ["leader", "admin", "deputy", "buyer"],
+    excludedApprovers: ["leader", "admin"],
+    stocktakeApprovers: ["leader", "admin"],
+    delegations: {
+      archive: ["leader", "admin"],
+      priceApprove: ["leader", "admin", "buyer", "deputy"],
+      pettyApprove: ["leader", "admin"]
+    }
+  };
+  let backupConfig = { allowedRoles: ["admin", "leader"], googleEmail: "alwiya.hashd@gmail.com", webhookUrl: "https://script.google.com/macros/s/AKfycbxyXrV0j6jLnGnbbNyg-5VKPxSTRbUN_Yn8cpuL6DL7Y3yXOnnIDxvRcrNLbhoA_QNB/exec", folderId: "17suYHHFphDbVuzX0wk5ZshimilssyWkR", lastBackup: "لم يتم تنفيذ نسخ احتياطي بعد." };
+  let categories = ["قطع غيار","أدوية ومستلزمات طبية","زيوت ووقود","قرطاسية ومطبوعات","مهمات وإعاشة"];
+  let catalog = [
+    { name: "إطار مركبة", category: "قطع غيار", excluded: false },
+    { name: "بطارية سيارة", category: "قطع غيار", excluded: false },
+    { name: "زيت محرك", category: "زيوت ووقود", excluded: false },
+    { name: "مضاد حيوي", category: "أدوية ومستلزمات طبية", excluded: false },
+    { name: "ورق طباعة A4", category: "قرطاسية ومطبوعات", excluded: false }
+  ];
+  let requests = [];
+  let quotes = [];
+  let suppliers = [
+    { name: "مؤسسة الأمانة للبطاريات", phone: "770000001" },
+    { name: "شركة النور للتوريدات", phone: "770000002" },
+    { name: "مؤسسة الوحدة التجارية", phone: "770000003" }
+  ];
+  let pettyExpenses = [];
+  let archiveRecords = [];
+  let auditLogs = [];
+  let stock = {};
+  let stockMovements = [];
+  let lastUpdatedAt = new Date().toISOString();
+
+  function currSymbol(c) { return c === "YER" ? "ر.ي" : "﷼"; }
+  function fmtMoney(val, curr) { return `${Number(val || 0).toLocaleString()} ${currSymbol(curr)} (${curr || "SAR"})`; }
+  function logAudit(action, details) {
+    auditLogs.unshift({
+      time: new Date().toISOString().replace("T", " ").slice(0, 19),
+      role: ROLE_LABELS[currentRole] || currentRole,
+      action,
+      details
+    });
+    if (auditLogs.length > 500) auditLogs.pop();
+  }
+  function isRequestArchived(reqId) { return archiveRecords.some(a => a.reqId === reqId); }
+
+  function loadStorageConfig() {
+    try { const raw = localStorage.getItem("v16_6_storage_cfg"); if (raw) storageCfg = { ...DEFAULT_STORAGE_CFG, ...JSON.parse(raw) }; } catch (e) {}
+  }
+  function openStorageModal() {
+    cfgPbUrl.value = storageCfg.pbUrl || ""; cfgPbCollection.value = storageCfg.pbCollection || "system_state";
+    cfgPbRecordId.value = storageCfg.pbRecordId || ""; cfgSbUrl.value = storageCfg.sbUrl || "";
+    cfgSbKey.value = storageCfg.sbKey || ""; cfgSbRowId.value = storageCfg.sbRowId || "main";
+    storageModal.style.display = "flex";
+  }
+  function closeStorageModal() { storageModal.style.display = "none"; }
+  function saveStorageConfig() {
+    storageCfg = {
+      pbUrl: cfgPbUrl.value.trim().replace(/\/+$/, ""),
+      pbCollection: cfgPbCollection.value.trim() || "system_state",
+      pbRecordId: cfgPbRecordId.value.trim(),
+      sbUrl: cfgSbUrl.value.trim().replace(/\/+$/, ""),
+      sbKey: cfgSbKey.value.trim(),
+      sbRowId: cfgSbRowId.value.trim() || "main"
+    };
+    localStorage.setItem("v16_6_storage_cfg", JSON.stringify(storageCfg));
+    closeStorageModal(); showMode(workMode); syncNow();
+  }
+  function showMode(mode) {
+    workMode = mode; modeSelect.value = mode;
+    modeText.innerText = mode === "local" ? "محلي (localStorage)" : mode === "server" ? "سيرفر (" + (storageCfg.pbUrl || "PocketBase") + ")" : "نت (" + (storageCfg.sbUrl ? "Supabase" : "غير مضبوط") + ")";
+  }
+  async function changeMode(mode) {
+    localStorage.setItem("workMode", mode); showMode(mode);
+    if (mode === "local") { loadLocalFallback(); setSyncBadge("وضع محلي ✓", "#0f766e"); renderAll(); return; }
+    await loadFromActiveBackend();
+  }
+  function setSyncBadge(text, color) { syncStatus.textContent = text; syncStatus.style.background = color; }
+  function getSnapshot() {
+    lastUpdatedAt = new Date().toISOString();
+    return { settings, backupConfig, categories, catalog, requests, quotes, suppliers, pettyExpenses, archiveRecords, auditLogs, stock, stockMovements, rolePasswords, updatedAt: lastUpdatedAt };
+  }
+  function applySnapshot(d, checkNewer = false) {
+    if (!d || typeof d !== "object") return;
+    if (checkNewer && d.updatedAt && lastUpdatedAt && d.updatedAt < lastUpdatedAt) return;
+    if (d.settings) settings = { ...settings, ...d.settings, delegations: { ...settings.delegations, ...(d.settings.delegations || {}) } };
+    if (d.backupConfig) backupConfig = { ...backupConfig, ...d.backupConfig };
+    if (Array.isArray(d.categories) && d.categories.length) categories = d.categories;
+    if (Array.isArray(d.catalog) && d.catalog.length) catalog = d.catalog;
+    if (d.requests) requests = d.requests;
+    if (d.quotes) quotes = d.quotes;
+    if (d.suppliers) suppliers = d.suppliers;
+    if (d.pettyExpenses) pettyExpenses = d.pettyExpenses;
+    if (d.archiveRecords) archiveRecords = d.archiveRecords;
+    if (d.auditLogs) auditLogs = d.auditLogs;
+    if (d.stock) stock = d.stock;
+    if (d.stockMovements) stockMovements = d.stockMovements;
+    if (d.rolePasswords) rolePasswords = { ...DEFAULT_PASSWORDS, ...d.rolePasswords };
+    if (d.updatedAt) lastUpdatedAt = d.updatedAt;
+  }
+  function saveLocalFallback() { try { localStorage.setItem("v17_1_state", JSON.stringify(getSnapshot())); } catch (e) {} }
+  function loadLocalFallback() {
+    try { const raw = localStorage.getItem("v17_1_state") || localStorage.getItem("v17_0_state") || localStorage.getItem("v16_5_state"); if (raw) applySnapshot(JSON.parse(raw)); } catch (e) {}
+  }
+
+  async function pbLoad() {
+    const base = `${storageCfg.pbUrl}/api/collections/${encodeURIComponent(storageCfg.pbCollection)}/records`;
+    if (storageCfg.pbRecordId) { const r = await fetch(`${base}/${encodeURIComponent(storageCfg.pbRecordId)}`); if (!r.ok) throw new Error(); const rec = await r.json(); return rec.payload || rec; }
+    const r = await fetch(`${base}?perPage=1&sort=-created`); if (!r.ok) throw new Error(); const list = await r.json();
+    const first = list.items?.[0]; if (first) { storageCfg.pbRecordId = first.id; localStorage.setItem("v16_6_storage_cfg", JSON.stringify(storageCfg)); return first.payload || first; }
+    return null;
+  }
+  async function pbSave(payload) {
+    const base = `${storageCfg.pbUrl}/api/collections/${encodeURIComponent(storageCfg.pbCollection)}/records`;
+    const method = storageCfg.pbRecordId ? "PATCH" : "POST";
+    const url = storageCfg.pbRecordId ? `${base}/${encodeURIComponent(storageCfg.pbRecordId)}` : base;
+    const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ payload }) });
+    if (!r.ok) throw new Error();
+    const created = await r.json();
+    if (created?.id) { storageCfg.pbRecordId = created.id; localStorage.setItem("v16_6_storage_cfg", JSON.stringify(storageCfg)); }
+  }
+  function getSupabaseRestUrl() {
+    let u = (storageCfg.sbUrl || "").trim().replace(/\/+$/, "");
+    if (!u) return "";
+    if (!u.includes("/rest/v1/")) {
+      u = `${u}/rest/v1/system_state`;
+    }
+    return u;
+  }
+  async function sbLoad() {
+    const restUrl = getSupabaseRestUrl();
+    if (!restUrl || !storageCfg.sbKey) throw new Error("إعدادات Supabase ناقصة");
+    const rowId = encodeURIComponent(storageCfg.sbRowId || "main");
+    const r = await fetch(`${restUrl}?id=eq.${rowId}&select=payload`, {
+      cache: "no-store",
+      headers: { apikey: storageCfg.sbKey, Authorization: `Bearer ${storageCfg.sbKey}` }
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const rows = await r.json();
+    return rows?.[0]?.payload || null;
+  }
+  async function sbSave(payload) {
+    const restUrl = getSupabaseRestUrl();
+    if (!restUrl || !storageCfg.sbKey) throw new Error("إعدادات Supabase ناقصة");
+    const r = await fetch(`${restUrl}?on_conflict=id`, {
+      method: "POST",
+      headers: {
+        apikey: storageCfg.sbKey,
+        Authorization: `Bearer ${storageCfg.sbKey}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates"
+      },
+      body: JSON.stringify({ id: storageCfg.sbRowId || "main", payload })
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  }
+  async function loadFromActiveBackend(manual = false) {
+    if (workMode === "local") { setSyncBadge("وضع محلي ✓", "#0f766e"); return true; }
+    setSyncBadge("جاري المزامنة...", "#0284c7");
+    try {
+      const data = workMode === "server" ? await pbLoad() : await sbLoad();
+      if (data && Object.keys(data).length) {
+        applySnapshot(data.backup || data, true);
+        saveLocalFallback();
+        applyPermissions();
+        renderAll();
+      } else if (workMode === "internet") {
+        await sbSave(getSnapshot());
+      }
+      setSyncBadge(workMode === "server" ? "متصل بـ PocketBase ✓" : "متصل بـ Supabase ✓", "#16a34a");
+      return true;
+    } catch (e) {
+      setSyncBadge("وضع محلي احتياطي", "#d97706");
+      if (manual) {
+        const msg = workMode === "internet"
+          ? "تعذر الاتصال بـ Supabase (تأكد من الرابط والمفتاح وجدول system_state وصلاحيات RLS). تم الإبقاء على النسخة المحلية."
+          : "تعذر الاتصال بـ PocketBase (تأكد من تشغيل السيرفر وعنوان الشبكة). تم الإبقاء على النسخة المحلية.";
+        alert(msg);
+      }
+      return false;
+    }
+  }
+  async function saveAll(notifyIfFail = false) {
+    const snap = getSnapshot(); saveLocalFallback();
+    if (workMode === "server") { try { await pbSave(snap); setSyncBadge("متصل بـ PocketBase ✓", "#16a34a"); } catch (e) { setSyncBadge("فشل حفظ السيرفر", "#dc2626"); if (notifyIfFail) alert("تعذر الحفظ في PocketBase"); } }
+    else if (workMode === "internet") { try { await sbSave(snap); setSyncBadge("متصل بـ Supabase ✓", "#16a34a"); } catch (e) { setSyncBadge("فشل حفظ النت", "#dc2626"); if (notifyIfFail) alert("تعذر الحفظ في Supabase"); } }
+    applyPermissions(); renderAll();
+  }
+  async function syncNow() {
+    if (workMode === "local") {
+      loadLocalFallback();
+      applyPermissions();
+      renderAll();
+      setSyncBadge("وضع محلي ✓", "#0f766e");
+      return;
+    }
+    await loadFromActiveBackend(true);
+  }
+
+  function normalizeArabic(text) {
+    return String(text || "").toLowerCase().replace(/[ً-ٰٟ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\s+/g, " ").trim();
+  }
+  function findStockKey(itemName) {
+    const t = normalizeArabic(itemName); if (!t) return null;
+    const keys = Object.keys(stock || {});
+    return keys.find(k => normalizeArabic(k) === t) || keys.find(k => t.split(" ").every(tok => normalizeArabic(k).includes(tok))) || null;
+  }
+  function getStockAvail(itemName) { const k = findStockKey(itemName); if (!k) return 0; const s = stock[k]; return s ? Math.max(0, Number(s.in || 0) - Number(s.out || 0)) : 0; }
+  function getStockInTotal(itemName) { const k = findStockKey(itemName); return k && stock[k] ? Number(stock[k].in || 0) : 0; }
+  function isItemExcluded(itemName) { return Boolean(catalog.find(c => c.name === itemName)?.excluded); }
+
+  function hasReqApprovePerm() {
+    if (currentRole === "entry") return false;
+    return ["leader","admin"].includes(currentRole) || (settings.reqApprovers || []).includes(currentRole);
+  }
+  function hasPurchaseApprovePerm() {
+    if (currentRole === "entry") return false;
+    return ["leader","admin"].includes(currentRole) || (settings.purchaseApprovers || []).includes(currentRole) || (settings.delegations?.priceApprove || []).includes(currentRole);
+  }
+  function hasPettyApprovePerm() { return ["leader","admin"].includes(currentRole) || (settings.delegations?.pettyApprove || []).includes(currentRole); }
+  function hasArchivePerm() { return ["leader","admin"].includes(currentRole) || (settings.delegations?.archive || []).includes(currentRole); }
+  function hasExcludedPerm() { return ["leader","admin"].includes(currentRole) || (settings.excludedApprovers || []).includes(currentRole); }
+  function hasStocktakePerm() { return ["leader","admin"].includes(currentRole) || (settings.stocktakeApprovers || []).includes(currentRole); }
+  function isOpenAuthorityRole() {
+    if (["leader","admin"].includes(currentRole)) return true;
+    if (currentRole === "deputy" && settings.deputyOpen) return true;
+    if (currentRole === "buyer" && settings.buyerOpen) return true;
+    return false;
+  }
+
+  function formatRoleCeilingLabel(role, curr) {
+    if (role === "deputy" && settings.deputyOpen) return "مفتوح ∞";
+    if (role === "buyer" && settings.buyerOpen) return "مفتوح ∞";
+    if (role === "deputy") {
+      const hasPerm = (settings.purchaseApprovers || []).includes("deputy") || (settings.delegations?.priceApprove || []).includes("deputy");
+      if (!hasPerm) return "غير مفوّض";
+      const val = curr === "YER" ? (settings.deputyLimitYER ?? settings.authLimitYER ?? 0) : (settings.deputyLimitSAR ?? settings.authLimit ?? 0);
+      return fmtMoney(val, curr);
+    }
+    if (role === "buyer") {
+      const hasPerm = (settings.purchaseApprovers || []).includes("buyer") || (settings.delegations?.priceApprove || []).includes("buyer");
+      if (!hasPerm) return "غير مفوّض";
+      const val = curr === "YER" ? (settings.buyerLimitYER ?? settings.authLimitYER ?? 0) : (settings.buyerLimitSAR ?? settings.authLimit ?? 0);
+      return fmtMoney(val, curr);
+    }
+    const val = curr === "YER" ? (settings.authLimitYER ?? 0) : (settings.authLimit ?? 0);
+    return fmtMoney(val, curr);
+  }
+  function isAmountOverRoleLimit(amount, curr) {
+    if (isOpenAuthorityRole()) return false;
+    const amt = Number(amount || 0);
+    if (currentRole === "deputy") {
+      const cap = curr === "YER" ? (settings.deputyLimitYER ?? settings.authLimitYER ?? 0) : (settings.deputyLimitSAR ?? settings.authLimit ?? 0);
+      return amt > cap;
+    }
+    if (currentRole === "buyer") {
+      const cap = curr === "YER" ? (settings.buyerLimitYER ?? settings.authLimitYER ?? 0) : (settings.buyerLimitSAR ?? settings.authLimit ?? 0);
+      return amt > cap;
+    }
+    const cap = curr === "YER" ? (settings.authLimitYER ?? 0) : (settings.authLimit ?? 0);
+    return amt > cap;
+  }
+  function getCommittedByCurr(curr) {
+    const reqSum = requests.filter(r => (r.currency || "SAR") === curr && ["awarded","received","audited"].includes(r.status)).reduce((s, r) => s + Number(r.amount || 0), 0);
+    const pettySum = pettyExpenses.filter(p => (p.currency || "SAR") === curr && p.status === "approved").reduce((s, p) => s + Number(p.amount || 0), 0);
+    return reqSum + pettySum;
+  }
+  function getSettlementAdjByCurr(curr) {
+    return requests.filter(r => (r.paidFromCustody || r.currency || "SAR") === curr && r.status === "paid" && Number(r.amount || 0) > 0)
+      .reduce((s, r) => s + (Number(r.amount || 0) - Number(r.paidAmount ?? r.amount ?? 0)), 0);
+  }
+  function getCustodyBalance(curr) {
+    const base = curr === "YER" ? Number(settings.totalCustodySEC || 0) : Number(settings.totalCustodySAR || 0);
+    return base - getCommittedByCurr(curr) + getSettlementAdjByCurr(curr);
+  }
+  function getSumByStatusAndCurr(status, curr) {
+    return requests.filter(r => r.status === status && (r.currency || "SAR") === curr)
+      .reduce((s, r) => s + Number(status === "paid" ? (r.paidAmount ?? r.amount ?? 0) : (r.amount || 0)), 0);
+  }
+
+  function canBackup() { return ["admin","leader"].includes(currentRole) || (backupConfig.allowedRoles || []).includes(currentRole); }
+  function applyPermissions() {
+    currentRoleBadge.textContent = ROLE_LABELS[currentRole];
+    const allowed = [...(ROLE_TABS[currentRole] || ["dashboard"])];
+    if (canBackup() && !allowed.includes("backup")) allowed.push("backup");
+    if (hasArchivePerm() && !allowed.includes("archive")) allowed.push("archive");
+    document.querySelectorAll("#mainNav button").forEach(b => b.style.display = allowed.includes(b.dataset.tab) ? "inline-block" : "none");
+    addRequestBox.style.display = ["entry","admin"].includes(currentRole) ? "flex" : "none";
+    addCategoryBox.style.display = ["entry","admin","leader"].includes(currentRole) ? "flex" : "none";
+    addCatalogBox.style.display = ["entry","admin","leader"].includes(currentRole) ? "flex" : "none";
+    addQuoteBox.style.display = ["entry","admin","buyer"].includes(currentRole) ? "flex" : "none";
+    addSupplierBox.style.display = ["entry","admin"].includes(currentRole) ? "flex" : "none";
+    addPettyBox.style.display = ["entry","admin","leader"].includes(currentRole) ? "flex" : "none";
+    leaderSettingsBox.style.display = ["leader","admin"].includes(currentRole) ? "flex" : "none";
+    leaderGrantsBox.style.display = ["leader","admin"].includes(currentRole) ? "block" : "none";
+    adminDelegationBox.style.display = currentRole === "admin" ? "block" : "none";
+    issueSection.style.display = ["store","admin"].includes(currentRole) ? "block" : "none";
+    stocktakeBtn.style.display = hasStocktakePerm() ? "inline-block" : "none";
+    leaderBackupDelegation.style.display = ["leader","admin"].includes(currentRole) ? "block" : "none";
+    clearDataBtn.style.display = currentRole === "admin" ? "inline-block" : "none";
+    leaderNotesBox.classList.toggle("hidden", !["leader","admin"].includes(currentRole));
+  }
+  function loginByPin() {
+    const f = Object.keys(rolePasswords).find(r => rolePasswords[r] === pinInput.value.trim());
+    if (!f) return alert("كلمة السر غير صحيحة.");
+    currentRole = f; pinInput.value = ""; applyPermissions(); renderAll();
+  }
+  function showTab(tabId, btn) {
+    document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
+    document.getElementById("tab-" + tabId).classList.remove("hidden");
+    document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    else {
+      const target = document.querySelector(`#mainNav button[data-tab="${tabId}"]`);
+      if (target) target.classList.add("active");
+    }
+  }
+  function openPassModal() { passModal.style.display = "flex"; }
+  function closePassModal() { passModal.style.display = "none"; }
+  function saveNewPassword() {
+    if (oldPassInput.value !== rolePasswords[currentRole] || newPassInput.value.length < 4 || newPassInput.value !== confirmPassInput.value) return alert("تحقق من كلمات السر.");
+    rolePasswords[currentRole] = newPassInput.value;
+    logAudit("تغيير كلمة السر", `تم تغيير كلمة السر لدور ${ROLE_LABELS[currentRole]}`);
+    saveAll(true); closePassModal();
+  }
+
+  function refreshRequestDropdowns() {
+    const q = normalizeArabic(reqSearch?.value || "");
+    const prevCat = reqCategory.value;
+    const fCats = categories.filter(c => !q || normalizeArabic(c).includes(q) || catalog.some(it => it.category === c && normalizeArabic(it.name).includes(q)));
+    reqCategory.innerHTML = `<option value="">-- جميع الفئات --</option>` + fCats.map(c => `<option value="${c}">${c}</option>`).join("");
+    if (fCats.includes(prevCat)) reqCategory.value = prevCat;
+    refreshRequestItems();
+  }
+  function refreshRequestItems() {
+    const q = normalizeArabic(reqSearch?.value || ""), cat = reqCategory?.value || "", prev = reqItem.value;
+    const items = catalog.filter(it => (!cat || it.category === cat) && (!q || normalizeArabic(it.name).includes(q) || normalizeArabic(it.category).includes(q)));
+    reqItem.innerHTML = items.length ? items.map(it => `<option value="${it.name}">${it.name}${it.excluded ? " [مستبعد]" : ""}</option>`).join("") : `<option value="">لا توجد أصناف</option>`;
+    if (items.some(it => it.name === prev)) reqItem.value = prev;
+    checkStockPreview();
+  }
+  function checkStockPreview() {
+    const item = reqItem?.value || "", qty = Number(reqQty?.value || 0), avail = getStockAvail(item), excl = isItemExcluded(item);
+    stockPreviewBox.className = "stock-check " + (qty > 0 && avail >= qty ? "stock-ok" : "stock-low");
+    stockPreviewBox.textContent = `المخزون: ${avail} ${excl ? "— صنف مستبعد (يتطلب اعتماد القائد/المفوض)" : (qty > 0 && avail >= qty ? "— متوفر للصرف المباشر" : "— يحتاج شراء وعروض أسعار")}`;
+  }
+  function addCategory() { const name = newCatName.value.trim(); if (!name) return; categories.push(name); newCatName.value = ""; logAudit("إضافة فئة", name); saveAll(true); }
+  function editCategory(i) {
+    const oldName = categories[i]; if (!oldName) return;
+    const newName = prompt("تعديل اسم الفئة:", oldName);
+    if (!newName || !newName.trim()) return;
+    const trimmed = newName.trim();
+    if (trimmed !== oldName && categories.includes(trimmed)) return alert("اسم الفئة موجود مسبقاً.");
+    categories[i] = trimmed;
+    catalog.forEach(it => { if (it.category === oldName) it.category = trimmed; });
+    requests.forEach(r => { if (r.category === oldName) r.category = trimmed; });
+    logAudit("تعديل فئة", `${oldName} -> ${trimmed}`);
+    saveAll(true);
+  }
+  function deleteCategory(i) {
+    const catName = categories[i]; if (!catName) return;
+    const hasItems = catalog.some(it => it.category === catName) || requests.some(r => r.category === catName);
+    if (hasItems) return alert("لا يمكن حذف الفئة لارتباطها بأصناف أو طلبات شراء سابقة.");
+    if (!confirm(`حذف الفئة (${catName})؟`)) return;
+    categories.splice(i, 1);
+    logAudit("حذف فئة", catName);
+    saveAll(true);
+  }
+  function addCatalogItem() { const name = catItemName.value.trim(), category = catItemCategory.value, excluded = catItemExcluded.checked; if (!name || !category) return; catalog.push({ name, category, excluded }); catItemName.value = ""; catItemExcluded.checked = false; logAudit("إضافة صنف", `${name} (${category})`); saveAll(true); }
+  function editCatalogItem(i) { const it = catalog[i], n = prompt("الاسم:", it.name); if (!n) return; it.name = n.trim(); it.excluded = confirm("هل الصنف مستبعد ويتطلب اعتماد القائد؟"); logAudit("تعديل صنف", it.name); saveAll(true); }
+
+  function addRequest() {
+    const item = reqItem.value.trim(), qty = Number(reqQty.value || 0), unit = reqUnit.value.trim() || "غير محدد";
+    const woundedName = reqWoundedName.value.trim(), date = reqDate.value || new Date().toISOString().slice(0,10);
+    if (!item || qty < 1) return alert("اختر صنفاً وكمية صحيحة.");
+    const catItem = catalog.find(it => it.name === item);
+    const reqId = "REQ-" + (requests.length + 1);
+    requests.push({ id: reqId, date, category: catItem?.category || "غير مصنف", item, woundedName, qtyReq: qty, qtyApp: 0, unit, currency: "SAR", status: "pending", supplier: "", amount: 0, fastTrack: false, quoteReason: "", quoteDate: "", payMethod: "", payRef: "", paidDate: "", paidAmount: 0, paidFxRate: 1, paidFromCustody: "", approvedBy: "", awardedBy: "", auditNote: "" });
+    reqWoundedName.value = ""; logAudit("إضافة طلب شراء", `${reqId}: ${item} (${qty})`); saveAll(true);
+  }
+  function leaderApprove(i, mode) {
+    if (!hasReqApprovePerm()) return alert("ليس لديك صلاحية الموافقة على الطلب.");
+    const r = requests[i];
+    if (isRequestArchived(r.id) && !["leader","admin"].includes(currentRole)) return alert("السجل مؤرشف ومقفل.");
+    if (isItemExcluded(r.item) && !hasExcludedPerm()) return alert("هذا الصنف مستبعد ويتطلب اعتماد القائد العام أو المفوض.");
+    if (mode === "reject") { r.status = "rejected"; r.approvedBy = ROLE_LABELS[currentRole]; logAudit("رفض طلب", `${r.id}`); }
+    else {
+      const q = mode === "full" ? r.qtyReq : Number(prompt("الكمية المعتمدة:", r.qtyReq));
+      if (!q || q < 1 || q > r.qtyReq) return;
+      r.qtyApp = q; r.approvedBy = ROLE_LABELS[currentRole];
+      r.status = getStockAvail(r.item) >= q ? "ready_issue" : "approved";
+      logAudit("الموافقة على طلب", `${r.id} بكمية ${q}`);
+    }
+    saveAll(true);
+  }
+
+  function addQuote() {
+    const reqId = qReqId.value, sup = qSupName.value, currency = qCurrency.value || "SAR", price = Number(qPrice.value || 0);
+    const date = qDate.value || new Date().toISOString().slice(0,10), reason = qReason.value;
+    if (!reqId || !sup || price <= 0) return alert("تحقق من بيانات العرض.");
+    if (quotes.filter(q => q.reqId === reqId).length >= 3) return alert("تم إدخال 3 عروض لهذا الطلب.");
+    quotes.push({ reqId, sup, currency, price, date, reason, selected: false });
+    qPrice.value = ""; logAudit("إضافة عرض سعر", `${reqId} من ${sup} بسعر ${price} ${currency}`); saveAll(true);
+  }
+  function isFastTrackQuote(req, totalAmount, currency) {
+    if (!req || isItemExcluded(req.item)) return false;
+    const totalSAR = currency === "YER" ? (totalAmount / (Number(settings.fxRate) || 1)) : totalAmount;
+    return totalSAR <= Number(settings.fastTrackLimit || 0);
+  }
+  function selectQuote(qIdx) {
+    if (!hasPurchaseApprovePerm()) return alert("ليس لديك صلاحية اعتماد الشراء/السعر.");
+    const q = quotes[qIdx], req = requests.find(r => r.id === q.reqId);
+    if (!req || req.status !== "approved") return alert("الطلب غير جاهز للاعتماد.");
+    const totalAmount = Number(q.price) * Number(req.qtyApp || 1);
+    const fast = isFastTrackQuote(req, totalAmount, q.currency);
+    const reqQuotesCount = quotes.filter(x => x.reqId === q.reqId).length;
+    if (!fast && reqQuotesCount < 3) {
+      return alert("هذا الطلب يتجاوز سقف المسار السريع (أو صنف مستبعد) ويلزم إدخال 3 عروض أسعار قبل الاعتماد.");
+    }
+    const limitSAR = q.currency === "YER" ? (totalAmount / (Number(settings.fxRate) || 1)) : totalAmount;
+    if (!isOpenAuthorityRole() && limitSAR > Number(settings.authLimit || 0)) {
+      return alert("المبلغ يتجاوز سقف الصلاحيات المحدد؛ يلزم إذن/اعتماد القائد العام.");
+    }
+    const remCustody = getCustodyBalance(q.currency) - totalAmount;
+    if (remCustody < 0 && !["leader","admin"].includes(currentRole)) {
+      return alert(`العهدة المتاحة (${fmtMoney(getCustodyBalance(q.currency), q.currency)}) غير كافية لهذا العرض. يلزم تدخل القائد العام.`);
+    }
+    quotes.forEach(x => { if (x.reqId === q.reqId) x.selected = false; });
+    q.selected = true; req.supplier = q.sup; req.currency = q.currency; req.amount = totalAmount;
+    req.fastTrack = fast; req.quoteReason = q.reason; req.quoteDate = q.date; req.awardedBy = ROLE_LABELS[currentRole]; req.status = "awarded";
+    logAudit("اعتماد شراء / إرساء", `${req.id} للمورد ${q.sup} بإجمالي ${fmtMoney(totalAmount, q.currency)}${fast?" [مسار سريع]":""}`);
+    saveAll(true);
+  }
+
+  function addSupplier() { if (!supName.value.trim()) return; suppliers.push({ name: supName.value.trim(), phone: supPhone.value.trim() }); logAudit("إضافة مورد", supName.value.trim()); supName.value = ""; supPhone.value = ""; saveAll(true); }
+  function editSupplier(name) {
+    const s = suppliers.find(x => x.name === name); if (!s) return;
+    const newName = prompt("اسم المورد:", s.name); if (!newName) return;
+    const newPhone = prompt("رقم التواصل:", s.phone || "");
+    const oldName = s.name; s.name = newName.trim(); s.phone = (newPhone || "").trim();
+    quotes.forEach(q => { if (q.sup === oldName) q.sup = s.name; });
+    requests.forEach(r => { if (r.supplier === oldName) r.supplier = s.name; });
+    logAudit("تعديل مورد", `${oldName} -> ${s.name}`); saveAll(true);
+  }
+  function deleteSupplier(name) {
+    const linked = quotes.some(q => q.sup === name) || requests.some(r => r.supplier === name);
+    if (linked) return alert("لا يمكن حذف هذا المورد لارتباطه بطلبات شراء أو عروض أسعار سابقة.");
+    if (!confirm(`حذف المورد (${name})؟`)) return;
+    suppliers = suppliers.filter(s => s.name !== name);
+    logAudit("حذف مورد", name); saveAll(true);
+  }
+  function getSupplierScores() {
+    return suppliers.map(s => {
+      const qCount = quotes.filter(q => q.sup === s.name).length;
+      const winCount = requests.filter(r => r.supplier === s.name && ["awarded","received","audited","paid"].includes(r.status)).length;
+      const score = qCount * 10 + winCount * 25;
+      const rating = score >= 60 ? "ممتاز" : score >= 30 ? "جيد جداً" : score >= 10 ? "مقبول" : "تحت التقييم";
+      return { ...s, qCount, winCount, score, rating };
+    }).sort((a, b) => b.score - a.score);
+  }
+
+  function addPetty() {
+    const desc = pettyDesc.value.trim(), unit = pettyUnit.value.trim() || "عام", currency = pettyCurr.value, amount = Number(pettyAmt.value || 0), date = pettyDate.value || new Date().toISOString().slice(0,10);
+    if (!desc || amount <= 0) return alert("أدخل البيان والمبلغ.");
+    pettyExpenses.push({ id: "PET-" + (pettyExpenses.length + 1), date, desc, unit, currency, amount, status: "pending", approvedBy: "" });
+    logAudit("إضافة نثرية", `${desc} (${fmtMoney(amount, currency)})`);
+    pettyDesc.value = ""; pettyAmt.value = ""; saveAll(true);
+  }
+  function approvePetty(i) {
+    if (!hasPettyApprovePerm()) return alert("غير مسموح لك اعتماد النثريات.");
+    pettyExpenses[i].status = "approved"; pettyExpenses[i].approvedBy = ROLE_LABELS[currentRole];
+    logAudit("اعتماد نثرية", pettyExpenses[i].id); saveAll(true);
+  }
+
+  function receiveToStock(i) {
+    const r = requests[i], k = findStockKey(r.item) || r.item;
+    if (!stock[k]) stock[k] = { in: 0, out: 0 };
+    stock[k].in += Number(r.qtyApp); r.status = "received";
+    stockMovements.unshift({ docNo: "IN-" + String(stockMovements.filter(m => m.type === "in").length + 1).padStart(3,"0"), date: new Date().toISOString().slice(0,10), type: "in", item: k, excluded: isItemExcluded(k), qty: Number(r.qtyApp), party: r.supplier, sign: "-", ref: r.id, by: ROLE_LABELS[currentRole] });
+    logAudit("توريد مخزني", `${r.id}: ${k} (${r.qtyApp})`); saveAll(true);
+  }
+  function issueDirectRequest(i) {
+    const r = requests[i], k = findStockKey(r.item) || r.item;
+    const recipient = (document.getElementById(`dirRec_${i}`)?.value || r.unit).trim();
+    const date = document.getElementById(`dirDate_${i}`)?.value || new Date().toISOString().slice(0,10);
+    const sign = (document.getElementById(`dirSign_${i}`)?.value || "").trim();
+    if (!recipient || !sign) return alert("أدخل اسم المستلم وتوقيع المستلم.");
+    if (getStockAvail(r.item) < Number(r.qtyApp)) return alert("الرصيد غير كافٍ.");
+    stock[k].out += Number(r.qtyApp); r.status = "paid"; r.supplier = "صرف مباشر من المخزن"; r.amount = 0; r.paidAmount = 0; r.paidDate = date;
+    stockMovements.unshift({ docNo: "OUT-" + String(stockMovements.filter(m => m.type === "out").length + 1).padStart(3,"0"), date, type: "out", item: k, excluded: isItemExcluded(k), qty: Number(r.qtyApp), party: recipient, sign, ref: r.id, by: ROLE_LABELS[currentRole] });
+    logAudit("صرف مخزني مباشر", `${r.id} للمستلم ${recipient}`); saveAll(true);
+  }
+  function issueStock() {
+    const item = issItem.value, qty = Number(issQty.value || 0), to = issTo.value.trim(), date = issDate.value || new Date().toISOString().slice(0,10), sign = issSign.value.trim();
+    if (!item || qty < 1 || qty > getStockAvail(item) || !to || !sign) return alert("أكمل بيانات الصرف والتوقيع.");
+    stock[item].out += qty;
+    stockMovements.unshift({ docNo: "OUT-" + String(stockMovements.filter(m => m.type === "out").length + 1).padStart(3,"0"), date, type: "out", item, excluded: isItemExcluded(item), qty, party: to, sign, ref: "-", by: ROLE_LABELS[currentRole] });
+    logAudit("صرف مخزني يدوي", `${item} (${qty}) للمستلم ${to}`); issSign.value = ""; saveAll(true);
+  }
+  function runStocktake() {
+    if (!hasStocktakePerm()) return alert("غير مخول باعتماد الجرد.");
+    settings.lastStocktake = `آخر جرد معتمد بتاريخ ${new Date().toISOString().slice(0,10)} بواسطة (${ROLE_LABELS[currentRole]})`;
+    logAudit("اعتماد جرد المخزون", settings.lastStocktake); saveAll(true);
+  }
+
+  function auditRequest(i, ok) {
+    if (!["accountant","admin"].includes(currentRole)) return alert("مخصص للمحاسب.");
+    if (requests[i].status === "paid") return alert("الفاتورة مصروفة ومقفلة.");
+    if (ok) { requests[i].status = "audited"; requests[i].auditNote = "مكتمل ومطابق"; logAudit("تدقيق محاسبي مكتمل", requests[i].id); }
+    else { requests[i].status = "incomplete"; requests[i].auditNote = prompt("سبب عدم الاكتمال / عدم المطابقة:", requests[i].auditNote || "غير مكتمل") || "غير مكتمل"; logAudit("تدقيق محاسبي غير مكتمل", `${requests[i].id}: ${requests[i].auditNote}`); }
+    saveAll(true);
+  }
+  function updateTreasuryFx() {
+    settings.fxRate = Number(trsFxRate.value || 1);
+    logAudit("تحديث سعر الصرف", `1 SAR = ${settings.fxRate} YER`);
+    saveAll(true); alert("تم تحديث سعر الصرف.");
+  }
+  function payInvoice(i) {
+    if (!["treasurer","admin"].includes(currentRole)) return alert("مخصص لأمين الصندوق.");
+    if (requests[i].status !== "audited") return alert("لا يمكن الصرف قبل اعتماد المحاسب (مكتمل ومطابق).");
+    const payFrom = document.getElementById(`payFrom_${i}`)?.value || requests[i].currency || "SAR";
+    const payFx = Number(document.getElementById(`payFx_${i}`)?.value || settings.fxRate || 1);
+    const payMethod = document.getElementById(`payMethod_${i}`)?.value || "نقدي";
+    const payRef = (document.getElementById(`payRef_${i}`)?.value || "").trim();
+    const paidDate = document.getElementById(`paidDate_${i}`)?.value || new Date().toISOString().slice(0,10);
+    const paidAmount = Number(document.getElementById(`paidAmount_${i}`)?.value ?? requests[i].amount ?? 0);
+    if (!payRef) return alert("أدخل رقم المرجع.");
+    requests[i].paidFromCustody = payFrom;
+    requests[i].paidFxRate = payFx;
+    requests[i].payMethod = payMethod;
+    requests[i].payRef = payRef;
+    requests[i].paidDate = paidDate;
+    requests[i].paidAmount = paidAmount;
+    requests[i].status = "paid";
+    logAudit("صرف فاتورة", `${requests[i].id} مبلغ ${paidAmount} من عهدة ${payFrom} (صرف ${payFx}) مرجع ${payRef}`);
+    saveAll(true);
+  }
+
+  function addArchiveRecord() {
+    if (!hasArchivePerm()) return alert("غير مخول بالأرشفة.");
+    const recordNo = arcRecordNo.value.trim(), reqId = arcReqId.value, notes = arcNotes.value.trim();
+    const req = requests.find(r => r.id === reqId);
+    if (!recordNo || !req) return alert("أدخل رقم السجل واختر الطلب.");
+    if (archiveRecords.some(a => a.recordNo === recordNo)) return alert("رقم السجل مكرر، أدخل رقماً مختلفاً.");
+    if (archiveRecords.some(a => a.reqId === reqId)) return alert("هذا الطلب مؤرشف مسبقاً.");
+    archiveRecords.unshift({ recordNo, reqId, item: req.item, date: new Date().toISOString().slice(0,10), by: ROLE_LABELS[currentRole], notes });
+    logAudit("أرشفة سجل", `${recordNo} -> ${reqId}`);
+    arcRecordNo.value = ""; arcNotes.value = ""; saveAll(true);
+  }
+  function renderArchive() {
+    const q = normalizeArabic(arcSearch?.value || "");
+    const list = archiveRecords.filter(a => !q || normalizeArabic(a.recordNo).includes(q) || normalizeArabic(a.reqId).includes(q) || normalizeArabic(a.item).includes(q));
+    archiveBody.innerHTML = list.map(a => `<tr><td><b>${a.recordNo}</b></td><td>${a.reqId}</td><td>${a.item}</td><td>${a.date}</td><td>${a.by}</td><td>${a.notes||"-"}</td></tr>`).join("") || `<tr><td colspan="6">لا توجد سجلات مؤرشفة.</td></tr>`;
+  }
+  function exportArchiveCSV() {
+    const rows = [["رقم السجل","رقم الطلب","الصنف","التاريخ","المؤرشف","ملاحظات"], ...archiveRecords.map(a => [a.recordNo,a.reqId,a.item,a.date,a.by,a.notes||"-"])];
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\\n")], { type: "text/csv;charset=utf-8;" })); a.download = "archive_v17_1.csv"; a.click();
+  }
+
+  function renderAuditLog() {
+    const q = normalizeArabic(auditLogSearch?.value || "");
+    const list = auditLogs.filter(l => !q || normalizeArabic(l.action).includes(q) || normalizeArabic(l.details).includes(q) || normalizeArabic(l.role).includes(q));
+    auditLogBody.innerHTML = list.map((l, i) => `<tr><td>${i+1}</td><td>${l.time}</td><td>${l.role}</td><td><b>${l.action}</b></td><td>${l.details}</td></tr>`).join("") || `<tr><td colspan="5">لا توجد عمليات مسجلة بعد.</td></tr>`;
+  }
+  function exportAuditLogCSV() {
+    const rows = [["التاريخ والوقت","الدور","العملية","التفاصيل"], ...auditLogs.map(l => [l.time,l.role,l.action,l.details])];
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\\n")], { type: "text/csv;charset=utf-8;" })); a.download = "audit_log_v17_1.csv"; a.click();
+  }
+
+  function saveLeaderSettings() {
+    settings.totalCustodySAR = Number(inpCustodySAR.value || 0);
+    settings.totalCustodySEC = Number(inpCustodySEC.value || 0);
+    settings.fxRate = Number(inpFxRate.value || 1);
+    settings.authLimit = Number(inpAuthLimit.value || 0);
+    settings.authLimitYER = Number(inpAuthLimitYER.value || 0);
+    settings.deputyLimitSAR = Number(inpDeputyLimitSAR.value || 0);
+    settings.deputyLimitYER = Number(inpDeputyLimitYER.value || 0);
+    settings.buyerLimitSAR = Number(inpBuyerLimitSAR.value || 0);
+    settings.buyerLimitYER = Number(inpBuyerLimitYER.value || 0);
+    settings.fastTrackLimit = Number(inpFastTrackLimit.value || 0);
+    logAudit("تعديل إعدادات العهدة والسقف", `SAR:${settings.totalCustodySAR}, YER:${settings.totalCustodySEC}, سقف:${settings.authLimit}, سريع:${settings.fastTrackLimit}`);
+    saveAll(true); alert("تم حفظ الإعدادات.");
+  }
+  function saveLeaderGrants() {
+    settings.deputyOpen = permDeputyOpen.checked;
+    settings.buyerOpen = permBuyerOpen.checked;
+    settings.reqApprovers = ["leader","admin", ...[...document.querySelectorAll(".grant-req:checked")].map(e => e.value)];
+    settings.purchaseApprovers = ["leader","admin", ...[...document.querySelectorAll(".grant-buy:checked")].map(e => e.value)];
+    settings.excludedApprovers = ["leader","admin", ...[...document.querySelectorAll(".grant-excl:checked")].map(e => e.value)];
+    settings.stocktakeApprovers = ["leader","admin", ...[...document.querySelectorAll(".grant-inv:checked")].map(e => e.value)];
+    logAudit("تحديث تفويضات القائد", `طلب:${settings.reqApprovers.join(",")}, شراء:${settings.purchaseApprovers.join(",")}`);
+    saveAll(true); alert("تم حفظ صلاحيات القائد.");
+  }
+  function saveAdminDelegation() {
+    settings.delegations = {
+      archive: ["leader","admin", ...[...document.querySelectorAll(".del-archive:checked")].map(e => e.value)],
+      priceApprove: ["leader","admin", ...[...document.querySelectorAll(".del-price:checked")].map(e => e.value)],
+      pettyApprove: ["leader","admin", ...[...document.querySelectorAll(".del-petty:checked")].map(e => e.value)]
+    };
+    logAudit("تحديث تفويضات مدير النظام", `أرشفة:${settings.delegations.archive.join(",")}`);
+    saveAll(true); alert("تم حفظ تفويض مدير النظام.");
+  }
+
+  function syncBackupInputs() {
+    document.querySelectorAll(".bk-role").forEach(el => {
+      el.checked = (backupConfig.allowedRoles || []).includes(el.value);
+    });
+    if (bkGoogleEmail && !document.activeElement?.isSameNode(bkGoogleEmail)) {
+      bkGoogleEmail.value = backupConfig.googleEmail || "alwiya.hashd@gmail.com";
+    }
+    if (bkWebhookUrl && !document.activeElement?.isSameNode(bkWebhookUrl)) {
+      bkWebhookUrl.value = backupConfig.webhookUrl || "";
+    }
+  }
+
+  function saveBackupDelegation() {
+    if (!canBackup()) return alert("ليس لديك صلاحية تعديل التفويض. بدّل الدور إلى القائد العام أو مدير النظام.");
+    const emailEl = document.getElementById("bkGoogleEmail");
+    const urlEl = document.getElementById("bkWebhookUrl");
+    const url = ((urlEl && urlEl.value) || backupConfig.webhookUrl || "").trim();
+    const email = ((emailEl && emailEl.value) || backupConfig.googleEmail || "alwiya.hashd@gmail.com").trim();
+    if (url.includes("drive.google.com/drive/folders/")) {
+      return alert("هذا رابط مجلد وليس رابط نشر. استخدم رابط Google Apps Script Web App الذي ينتهي بـ /exec");
+    }
+    if (url && !url.includes("/exec")) {
+      return alert("تحقق من الرابط: يجب أن ينتهي بـ /exec");
+    }
+    backupConfig.allowedRoles = [...document.querySelectorAll(".bk-role:checked")].map(el => el.value);
+    backupConfig.googleEmail = email || "alwiya.hashd@gmail.com";
+    backupConfig.webhookUrl = url;
+    logAudit("حفظ تفويض النسخ الاحتياطي", `البريد: ${backupConfig.googleEmail} | الرابط: ${url ? "مضبوط" : "فارغ"}`);
+    saveAll(true);
+    alert("تم حفظ التفويض والرابط بنجاح.");
+  }
+
+  async function backupToGoogleDrive() {
+    if (!canBackup()) return alert("ليس لديك صلاحية تنفيذ النسخ الاحتياطي.");
+    const url = (bkWebhookUrl?.value || backupConfig.webhookUrl || "").trim();
+    const email = (bkGoogleEmail?.value || backupConfig.googleEmail || "alwiya.hashd@gmail.com").trim();
+    backupConfig.webhookUrl = url;
+    backupConfig.googleEmail = email;
+    if (!url || !url.includes("/exec")) {
+      exportBackup();
+      return alert("لم يتم العثور على رابط /exec صالح؛ تم تنزيل نسخة JSON محلية بدلاً من ذلك.");
+    }
+    const btn = document.querySelector('#backupActionsBox button.btn-blue');
+    const prevText = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = "جاري الإرسال..."; }
+    try {
+      const payload = {
+        fileName: `procurement_backup_${new Date().toISOString().slice(0,10)}.json`,
+        folderId: backupConfig.folderId || "17suYHHFphDbVuzX0wk5ZshimilssyWkR",
+        targetEmail: email,
+        role: ROLE_LABELS[currentRole] || currentRole,
+        backup: getSnapshot()
+      };
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const stamp = new Date().toISOString().replace("T", " ").slice(0, 16);
+      backupConfig.lastBackup = `تم إرسال النسخة إلى (${email}) / Google Drive بتاريخ ${stamp} بواسطة ${ROLE_LABELS[currentRole]}. يرجى التحقق داخل مجلد النظام.`;
+      logAudit("رفع نسخة احتياطية", `إلى ${email} بتاريخ ${stamp}`);
+      saveLocalFallback();
+      renderAll();
+      alert("تم إرسال طلب النسخة الاحتياطية بنجاح. راجع مجلد Google Drive والبريد للتأكيد.");
+    } catch (err) {
+      alert("تعذر إرسال النسخة إلى Google Drive: " + (err?.message || "تحقق من الاتصال أو الرابط."));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = prevText || "رفع نسخة احتياطية إلى Google Drive"; }
+    }
+  }
+  async function restoreFromGoogleDrive() {
+    if (!canBackup()) return alert("ليس لديك صلاحية الاسترجاع من Drive.");
+    const url = (backupConfig.webhookUrl || "").trim();
+    if (!url || !url.includes("/exec")) return alert("أدخل رابط /exec.");
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      const txt = await res.text();
+      const json = JSON.parse(txt);
+      const payload = json?.backup || json?.data || json;
+      if (!payload || typeof payload !== "object") throw new Error("بيانات فارغة");
+      applySnapshot(payload.backup || payload, false);
+      saveLocalFallback();
+      applyPermissions();
+      renderAll();
+      alert("تم الاسترجاع بنجاح.");
+    } catch (e) {
+      alert("تعذر الاسترجاع من Drive (قد يمنع المتصفح/الجوال القراءة المباشرة أو لا يُرجع Apps Script ملف JSON). استخدم «استيراد نسخة محلية (JSON)» كبديل فوري.");
+    }
+  }
+  function importBackupJSON(input) {
+    const file = input?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const payload = parsed?.backup || parsed;
+        if (!payload || typeof payload !== "object") return alert("ملف JSON غير صالح.");
+        applySnapshot(payload, false);
+        logAudit("استيراد نسخة محلية JSON", `الملف: ${file.name}`);
+        saveLocalFallback();
+        applyPermissions();
+        renderAll();
+        alert("تم استيراد البيانات بنجاح.");
+      } catch (err) {
+        alert("تعذر قراءة ملف JSON: " + (err?.message || ""));
+      } finally {
+        input.value = "";
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+  function exportBackup() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(getSnapshot(), null, 2)], { type: "application/json" })); a.download = "procurement_backup_v17_1.json"; a.click(); }
+  function printSelectedReport() {
+    const t = printReportType.value;
+    const label = printReportType.options[printReportType.selectedIndex].text;
+    printMeta.textContent = `${label} — تاريخ الطباعة: ${new Date().toISOString().slice(0,10)} | بواسطة: ${ROLE_LABELS[currentRole]}`;
+    repBlockRequests.classList.remove("print-hide");
+    repBlockItems.classList.remove("print-hide");
+    repBlockSuppliers.classList.remove("print-hide");
+    if (t === "wounded") { showTab("wounded"); }
+    else if (t === "inventory") { showTab("movements"); }
+    else {
+      showTab("reports");
+      if (t === "all") { repBlockItems.classList.add("print-hide"); repBlockSuppliers.classList.add("print-hide"); }
+      if (t === "items") { repBlockRequests.classList.add("print-hide"); repBlockSuppliers.classList.add("print-hide"); }
+      if (t === "suppliers") { repBlockRequests.classList.add("print-hide"); repBlockItems.classList.add("print-hide"); }
+    }
+    setTimeout(() => {
+      window.print();
+      repBlockRequests.classList.remove("print-hide");
+      repBlockItems.classList.remove("print-hide");
+      repBlockSuppliers.classList.remove("print-hide");
+    }, 150);
+  }
+  function exportReportCSV() {
+    const rows = [["رقم الطلب","التاريخ","الصنف","الوحدة","المورد","العملة","الإجمالي","صرف من عهدة","سعر الصرف","نوع الصرف","رقم المرجع","تاريخ الصرف","الحالة"], ...requests.map(r => [r.id,r.date,r.item,r.unit,r.supplier||"-",r.currency||"SAR",Number(r.amount||0),r.paidFromCustody||"-",r.paidFxRate||"-",r.payMethod||"-",r.payRef||"-",r.paidDate||"-",STATUS_TEXT[r.status]?.[1]||r.status])];
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\\n")], { type: "text/csv;charset=utf-8;" })); a.download = "report_v17_1.csv"; a.click();
+  }
+  function clearDataOnly() {
+    if (prompt("كلمة مرور المدير:") !== rolePasswords.admin) return;
+    requests = []; quotes = []; pettyExpenses = []; archiveRecords = []; stock = {}; stockMovements = [];
+    logAudit("تصفير البيانات", "تم تصفير البيانات التشغيلية بواسطة مدير النظام");
+    saveAll(true);
+  }
+
+  function renderQuotesAlert() {
+    const reqId = qReqId.value;
+    const req = requests.find(r => r.id === reqId);
+    const list = quotes.filter(q => q.reqId === reqId);
+    if (!list.length) {
+      quoteLowestAlert.textContent = "أدخل عروض الأسعار للطلب المعتمد لتحديد أقل سعر تلقائياً.";
+    } else {
+      const minPrice = Math.min(...list.map(q => Number(q.price)));
+      const best = list.find(q => Number(q.price) === minPrice);
+      quoteLowestAlert.textContent = `تنبيه أقل سعر: ${best.sup} بسعر ${fmtMoney(best.price, best.currency)} للوحدة.`;
+    }
+    const curr = qCurrency.value || "SAR";
+    const price = Number(qPrice.value || 0);
+    const total = price * (req ? Number(req.qtyApp || 1) : 1);
+    if (total > 0) {
+      const rem = getCustodyBalance(curr) - total;
+      const fast = isFastTrackQuote(req, total, curr);
+      quoteCustodyWarn.classList.remove("hidden");
+      quoteCustodyWarn.textContent = `المتبقي من عهدة ${curr} بعد هذا العرض: ${fmtMoney(rem, curr)}${rem < 0 ? " (تحذير: تجاوز للعهدة!)" : ""} ${fast ? "| مؤهل للمسار السريع (عرض واحد)" : "| يتطلب 3 عروض"}`;
+    } else {
+      quoteCustodyWarn.classList.add("hidden");
+    }
+  }
+
+  function renderWounded() {
+    const q = normalizeArabic(woundedFilter?.value || "");
+    const map = {};
+    requests.filter(r => r.woundedName).forEach(r => {
+      const k = r.woundedName.trim();
+      if (!map[k]) map[k] = { name: k, first: r.date, last: r.date, count: 0, sar: 0, yer: 0, items: [] };
+      if (r.date < map[k].first) map[k].first = r.date;
+      if (r.date > map[k].last) map[k].last = r.date;
+      map[k].count++;
+      if ((r.currency || "SAR") === "YER") map[k].yer += Number(r.paidAmount ?? r.amount ?? 0);
+      else map[k].sar += Number(r.paidAmount ?? r.amount ?? 0);
+      map[k].items.push(`${r.item} (${r.qtyApp || r.qtyReq})`);
+    });
+    const rows = Object.values(map).filter(w => !q || normalizeArabic(w.name).includes(q));
+    woundedBody.innerHTML = rows.map(w => `<tr><td><b>${w.name}</b></td><td>${w.first}</td><td>${w.last}</td><td>${w.count}</td><td>${fmtMoney(w.sar,"SAR")}</td><td>${fmtMoney(w.yer,"YER")}</td><td>${w.items.join("، ")}</td></tr>`).join("") || `<tr><td colspan="7">لا توجد سجلات جرحى.</td></tr>`;
+  }
+
+  function renderStockTable() {
+    const q = normalizeArabic(stockSearch?.value || ""), keys = Object.keys(stock).filter(k => !q || normalizeArabic(k).includes(q));
+    stockBalanceBody.innerHTML = keys.map(k => `<tr><td>${k}</td><td>${isItemExcluded(k)?"مستبعد":"عادي"}</td><td>${stock[k].in}</td><td>${stock[k].out}</td><td><b>${getStockAvail(k)}</b></td></tr>`).join("") || `<tr><td colspan="5">-</td></tr>`;
+  }
+  function renderMovements() {
+    const f = movFilter?.value || "all";
+    const list = stockMovements.filter(m => f === "all" || (f === "excluded" ? m.excluded : m.type === f));
+    movementsBody.innerHTML = list.map(m => `<tr><td>${m.docNo}</td><td>${m.date}</td><td>${m.type==="in"?"استلام":"صرف"}</td><td>${m.item}${m.excluded?" [مستبعد]":""}</td><td>${m.qty}</td><td>${m.party}</td><td><span class="sig-line">${m.sign||"-"}</span></td><td>${m.ref}</td><td>${m.by}</td></tr>`).join("") || `<tr><td colspan="9">-</td></tr>`;
+  }
+
+  function renderPetty() {
+    const st = document.getElementById("pettyStatusFilter")?.value || "all";
+    const curr = document.getElementById("pettyCurrFilter")?.value || "all";
+    const filtered = pettyExpenses.filter(p =>
+      (st === "all" || p.status === st) &&
+      (curr === "all" || (p.currency || "SAR") === curr)
+    );
+    const appSAR = pettyExpenses.filter(p => p.status === "approved" && (p.currency || "SAR") === "SAR").reduce((s, p) => s + Number(p.amount || 0), 0);
+    const appYER = pettyExpenses.filter(p => p.status === "approved" && p.currency === "YER").reduce((s, p) => s + Number(p.amount || 0), 0);
+    const penSAR = pettyExpenses.filter(p => p.status !== "approved" && (p.currency || "SAR") === "SAR").reduce((s, p) => s + Number(p.amount || 0), 0);
+    const penYER = pettyExpenses.filter(p => p.status !== "approved" && p.currency === "YER").reduce((s, p) => s + Number(p.amount || 0), 0);
+    const sumBox = document.getElementById("pettySummaryBox");
+    if (sumBox) {
+      sumBox.textContent = `معتمد: ${fmtMoney(appSAR, "SAR")} | ${fmtMoney(appYER, "YER")} — بانتظار الاعتماد: ${fmtMoney(penSAR, "SAR")} | ${fmtMoney(penYER, "YER")}`;
+    }
+    pettyBody.innerHTML = filtered.map((p) => {
+      const i = pettyExpenses.indexOf(p);
+      return `<tr><td>${p.id}</td><td>${p.date}</td><td>${p.desc}</td><td>${p.unit}</td><td>${p.currency}</td><td><b>${fmtMoney(p.amount,p.currency)}</b></td><td>${p.status==="approved"?"معتمد":"بانتظار الاعتماد"}</td><td>${p.approvedBy||"-"}</td><td>${p.status==="pending"&&hasPettyApprovePerm()?`<button onclick="approvePetty(${i})">اعتماد</button>`:'-'}</td></tr>`;
+    }).join("") || `<tr><td colspan="9">-</td></tr>`;
+  }
+  function exportPettyCSV() {
+    const st = document.getElementById("pettyStatusFilter")?.value || "all";
+    const curr = document.getElementById("pettyCurrFilter")?.value || "all";
+    const rows = pettyExpenses.filter(p => (st === "all" || p.status === st) && (curr === "all" || (p.currency || "SAR") === curr));
+    const csv = [["رقم","التاريخ","البيان","الوحدة","العملة","المبلغ","الحالة","المعتمد"], ...rows.map(p => [p.id,p.date,p.desc,p.unit,p.currency||"SAR",Number(p.amount||0),p.status==="approved"?"معتمد":"بانتظار الاعتماد",p.approvedBy||"-"])];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + csv.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\\n")], { type: "text/csv;charset=utf-8;" }));
+    a.download = `petty_report_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  }
+  function printPettyReport() {
+    printMeta.textContent = `تقرير النثريات اليومية — تاريخ الطباعة: ${new Date().toISOString().slice(0,10)} | بواسطة: ${ROLE_LABELS[currentRole]}`;
+    showTab("petty");
+    setTimeout(() => window.print(), 120);
+  }
+
+  function renderAll() {
+    const balSAR = getCustodyBalance("SAR"), balSEC = getCustodyBalance("YER");
+    const auditSAR = getSumByStatusAndCurr("received", "SAR"), auditYER = getSumByStatusAndCurr("received", "YER");
+    const paySAR = getSumByStatusAndCurr("audited", "SAR"), payYER = getSumByStatusAndCurr("audited", "YER");
+    const paidSAR = getSumByStatusAndCurr("paid", "SAR"), paidYER = getSumByStatusAndCurr("paid", "YER");
+    const incCount = requests.filter(r => r.status === "incomplete").length;
+    const pettyPending = pettyExpenses.filter(p => p.status === "pending").length;
+    const quotePending = requests.filter(r => r.status === "approved").length;
+
+    kpiPending.textContent = requests.filter(r => r.status === "pending").length;
+    kpiApproved.textContent = quotePending;
+    kpiReadyIssue.textContent = requests.filter(r => r.status === "ready_issue").length;
+    kpiAwarded.textContent = requests.filter(r => r.status === "awarded").length;
+    kpiAuditSAR.textContent = fmtMoney(auditSAR, "SAR");
+    kpiAuditYER.textContent = fmtMoney(auditYER, "YER");
+    kpiPaySAR.textContent = fmtMoney(paySAR, "SAR");
+    kpiPayYER.textContent = fmtMoney(payYER, "YER");
+    kpiPaidSAR.textContent = fmtMoney(paidSAR, "SAR");
+    kpiPaidYER.textContent = fmtMoney(paidYER, "YER");
+    kpiIncomplete.textContent = incCount;
+    kpiPettyPending.textContent = pettyPending;
+    kpiBalanceSAR.textContent = fmtMoney(balSAR, "SAR");
+    kpiBalanceSEC.textContent = fmtMoney(balSEC, "YER");
+
+    kpiAuditSARCard.classList.toggle("kpi-audit-alert", auditSAR > 0);
+    kpiAuditYERCard.classList.toggle("kpi-audit-alert", auditYER > 0);
+    kpiPaySARCard.classList.toggle("kpi-pay-alert", paySAR > 0);
+    kpiPayYERCard.classList.toggle("kpi-pay-alert", payYER > 0);
+
+    const msgs = [];
+    if (quotePending > 0) msgs.push(`اعتماد شراء (${quotePending})`);
+    if (auditSAR + auditYER > 0) msgs.push(`مراجعة محاسب (${fmtMoney(auditSAR,"SAR")} / ${fmtMoney(auditYER,"YER")})`);
+    if (paySAR + payYER > 0) msgs.push(`صرف صندوق (${fmtMoney(paySAR,"SAR")} / ${fmtMoney(payYER,"YER")})`);
+    alertBanner.className = "alert-banner" + (msgs.length ? " urgent" : "");
+    alertBanner.textContent = msgs.length ? "تنبيه عاجل: " + msgs.join(" | ") : "لا توجد طلبات عاجلة معلّقة.";
+
+    leaderNotesList.innerHTML = requests.filter(r => r.status === "incomplete").map(r => `<li><b>${r.id}</b> - ${r.item}: ${r.auditNote || "غير مكتمل"}</li>`).join("") || "<li>لا توجد ملاحظات.</li>";
+
+    inpCustodySAR.value = settings.totalCustodySAR; inpCustodySEC.value = settings.totalCustodySEC;
+    inpFxRate.value = settings.fxRate; inpAuthLimit.value = settings.authLimit;
+    inpAuthLimitYER.value = settings.authLimitYER ?? Math.round((settings.authLimit || 0) * (settings.fxRate || 1));
+    inpDeputyLimitSAR.value = settings.deputyLimitSAR ?? settings.authLimit ?? 0;
+    inpDeputyLimitYER.value = settings.deputyLimitYER ?? settings.authLimitYER ?? 0;
+    inpBuyerLimitSAR.value = settings.buyerLimitSAR ?? settings.authLimit ?? 0;
+    inpBuyerLimitYER.value = settings.buyerLimitYER ?? settings.authLimitYER ?? 0;
+    inpFastTrackLimit.value = settings.fastTrackLimit || 0;
+    trsFxRate.value = settings.fxRate;
+    ldrTotalSAR.textContent = fmtMoney(settings.totalCustodySAR,"SAR"); ldrSpentSAR.textContent = fmtMoney(getCommittedByCurr("SAR"),"SAR"); ldrRemainSAR.textContent = fmtMoney(balSAR,"SAR");
+    ldrTotalSEC.textContent = fmtMoney(settings.totalCustodySEC,"YER"); ldrSpentSEC.textContent = fmtMoney(getCommittedByCurr("YER"),"YER"); ldrRemainSEC.textContent = fmtMoney(balSEC,"YER");
+    ldrDeputySAR.textContent = formatRoleCeilingLabel("deputy", "SAR");
+    ldrDeputyYER.textContent = formatRoleCeilingLabel("deputy", "YER");
+    ldrBuyerSAR.textContent = formatRoleCeilingLabel("buyer", "SAR");
+    ldrBuyerYER.textContent = formatRoleCeilingLabel("buyer", "YER");
+    ldrLimit.textContent = isOpenAuthorityRole() ? "مفتوح ∞" : fmtMoney(settings.authLimit,"SAR");
+    ldrFastLimit.textContent = fmtMoney(settings.fastTrackLimit || 0, "SAR");
+    trsBalanceSAR.textContent = fmtMoney(balSAR,"SAR"); trsBalanceSEC.textContent = fmtMoney(balSEC,"YER");
+    lastStocktake.textContent = settings.lastStocktake; lastBackupInfo.textContent = backupConfig.lastBackup || ""; syncBackupInputs();
+
+    permDeputyOpen.checked = Boolean(settings.deputyOpen); permBuyerOpen.checked = Boolean(settings.buyerOpen);
+    document.querySelectorAll(".grant-req").forEach(e => e.checked = (settings.reqApprovers||[]).includes(e.value));
+    document.querySelectorAll(".grant-buy").forEach(e => e.checked = (settings.purchaseApprovers||[]).includes(e.value));
+    document.querySelectorAll(".grant-excl").forEach(e => e.checked = (settings.excludedApprovers||[]).includes(e.value));
+    document.querySelectorAll(".grant-inv").forEach(e => e.checked = (settings.stocktakeApprovers||[]).includes(e.value));
+    document.querySelectorAll(".del-archive").forEach(e => e.checked = (settings.delegations?.archive||[]).includes(e.value));
+    document.querySelectorAll(".del-price").forEach(e => e.checked = (settings.delegations?.priceApprove||[]).includes(e.value));
+    document.querySelectorAll(".del-petty").forEach(e => e.checked = (settings.delegations?.pettyApprove||[]).includes(e.value));
+
+    requestsBody.innerHTML = requests.map((r, i) => {
+      const [cls, txt] = STATUS_TEXT[r.status] || ["", r.status];
+      const locked = isRequestArchived(r.id) || r.status === "paid";
+      const act = (r.status === "pending" && hasReqApprovePerm()) ? `<button onclick="leaderApprove(${i},'full')">موافقة</button> <button class="btn-warn" onclick="leaderApprove(${i},'partial')">جزئية</button> <button class="btn-danger" onclick="leaderApprove(${i},'reject')">رفض</button>` : (locked ? `<span class="st-locked">مقفل 🔒</span>` : (r.approvedBy || "-"));
+      return `<tr><td>${r.id}</td><td>${r.date}</td><td>${r.category}</td><td>${r.item}${isItemExcluded(r.item)?" [مستبعد]":""}</td><td>${r.woundedName||"-"}</td><td>${r.qtyReq}</td><td>${r.qtyApp||"-"}</td><td>${r.unit}</td><td>${getStockAvail(r.item)}</td><td><span class="status-pill ${cls}">${txt}</span></td><td>${act}</td></tr>`;
+    }).join("");
+
+    catItemCategory.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join("");
+    const canEditCat = ["entry","admin","leader"].includes(currentRole);
+    categoriesBody.innerHTML = categories.map((c, i) => {
+      const cnt = catalog.filter(it => it.category === c).length;
+      return `<tr><td>${i+1}</td><td><b>${c}</b></td><td>${cnt}</td><td>${canEditCat?`<button type="button" class="btn-blue" onclick="editCategory(${i})">تعديل</button> <button type="button" class="btn-danger" onclick="deleteCategory(${i})">حذف</button>`:'-'}</td></tr>`;
+    }).join("") || `<tr><td colspan="4">-</td></tr>`;
+    const cq = normalizeArabic(catalogSearch?.value || "");
+    catalogBody.innerHTML = catalog.filter(it => !cq || normalizeArabic(it.name).includes(cq) || normalizeArabic(it.category).includes(cq)).map((it, i) => `<tr><td>${i+1}</td><td><b>${it.name}</b></td><td>${it.category}</td><td>${it.excluded?"نعم":"لا"}</td><td><b>${getStockAvail(it.name)}</b></td><td>${["entry","admin","leader"].includes(currentRole)?`<button class="btn-blue" onclick="editCatalogItem(${i})">تعديل</button>`:'-'}</td></tr>`).join("");
+
+    qReqId.innerHTML = requests.filter(r => r.status === "approved").map(r => `<option value="${r.id}">${r.id} - ${r.item}</option>`).join("") || `<option value="">لا توجد طلبات</option>`;
+    qSupName.innerHTML = suppliers.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+    renderQuotesAlert();
+    quotesBody.innerHTML = quotes.map((q, i) => {
+      const r = requests.find(x => x.id === q.reqId), qty = r ? Number(r.qtyApp||1) : 1, total = Number(q.price)*qty;
+      const overLimit = isAmountOverRoleLimit(total, q.currency);
+      const fast = isFastTrackQuote(r, total, q.currency);
+      const sameReqPrices = quotes.filter(x => x.reqId === q.reqId).map(x => Number(x.price));
+      const isLowest = Number(q.price) === Math.min(...sameReqPrices);
+      const canAct = r && r.status === "approved" && !q.selected && hasPurchaseApprovePerm() && !overLimit;
+      const limitText = isOpenAuthorityRole() ? "مفتوح ∞" : (overLimit ? "يتجاوز السقف" : "ضمن السقف");
+      return `<tr class="${isLowest?"best-quote":""}"><td>${q.reqId}</td><td>${r?r.item:"-"}</td><td>${q.sup}${isLowest?" ★":""}</td><td>${q.date}</td><td>${q.currency}</td><td>${Number(q.price).toLocaleString()}</td><td>${qty}</td><td><b>${fmtMoney(total,q.currency)}</b></td><td>${fast?'<span class="st-fast">مسار سريع</span>':'3 عروض'}</td><td>${q.reason}</td><td>${limitText}</td><td>${canAct?`<button type="button" onclick="selectQuote(${i})">اعتماد</button>`:(q.selected?"معتمد":"-")}</td></tr>`;
+    }).join("");
+
+    const ranked = getSupplierScores();
+    const canEditSup = ["admin","entry"].includes(currentRole);
+    suppliersBody.innerHTML = ranked.map((s, i) => `<tr><td>${i+1}</td><td><b>${s.name}</b></td><td>${s.phone}</td><td>${s.qCount}</td><td>${s.winCount}</td><td><b>${s.score}</b></td><td>${s.rating}</td><td>${canEditSup?`<button class="btn-blue" onclick="editSupplier('${s.name.replace(/'/g,"\'")}')">تعديل</button> <button class="btn-danger" onclick="deleteSupplier('${s.name.replace(/'/g,"\'")}')">حذف</button>`:'-'}</td></tr>`).join("");
+    repSuppliersBody.innerHTML = ranked.map((s, i) => `<tr><td>${i+1}</td><td>${s.name}</td><td>${s.score}</td><td>${s.rating}</td></tr>`).join("");
+
+    renderPetty();
+
+    directIssueBody.innerHTML = requests.map((r, i) => r.status !== "ready_issue" ? "" : `<tr><td>${r.id}</td><td>${r.item}</td><td>${r.qtyApp}</td><td>${r.unit}</td><td><input id="dirRec_${i}" value="${r.unit}" style="width:110px;"></td><td><input id="dirDate_${i}" type="date" value="${new Date().toISOString().slice(0,10)}"></td><td><input id="dirSign_${i}" placeholder="توقيع" style="width:95px;"></td><td>${["store","admin"].includes(currentRole)?`<button class="btn-warn" onclick="issueDirectRequest(${i})">صرف</button>`:'-'}</td></tr>`).join("") || `<tr><td colspan="8">-</td></tr>`;
+    receivePendingBody.innerHTML = requests.map((r, i) => r.status !== "awarded" ? "" : `<tr><td>${r.id}</td><td>${r.item}</td><td>${r.qtyApp}</td><td>${r.supplier}</td><td>${["store","admin"].includes(currentRole)?`<button onclick="receiveToStock(${i})">توريد</button>`:'-'}</td></tr>`).join("") || `<tr><td colspan="5">-</td></tr>`;
+    issItem.innerHTML = Object.keys(stock).map(k => `<option value="${k}">${k} (${getStockAvail(k)})</option>`).join("") || `<option value="">-</option>`;
+    renderStockTable(); renderMovements(); renderWounded(); renderArchive(); renderAuditLog();
+
+    accountingBody.innerHTML = requests.filter(r => ["received","incomplete","audited","paid"].includes(r.status)).map(r => {
+      const idx = requests.indexOf(r), [cls, txt] = STATUS_TEXT[r.status] || ["", r.status];
+      const act = (["received","incomplete"].includes(r.status) && ["accountant","admin"].includes(currentRole)) ? `<button onclick="auditRequest(${idx},true)">مكتمل ومطابق</button> <button class="btn-danger" onclick="auditRequest(${idx},false)">غير مكتمل</button>` : (r.status==="paid"?'<span class="st-locked">مقفل 🔒</span>':"-");
+      return `<tr><td>${r.id}</td><td>${r.item}</td><td>${r.qtyApp} / <b>${getStockInTotal(r.item)}</b></td><td>${r.supplier}</td><td>${fmtMoney(r.amount,r.currency)}</td><td><span class="status-pill ${cls}">${txt}</span></td><td>${r.auditNote||"-"}</td><td>${act}</td></tr>`;
+    }).join("");
+
+    treasuryBody.innerHTML = requests.filter(r => ["audited","paid"].includes(r.status)).map(r => {
+      const idx = requests.indexOf(r), [cls, txt] = STATUS_TEXT[r.status], canPay = r.status === "audited" && ["treasurer","admin"].includes(currentRole);
+      const fromCell = canPay ? `<select id="payFrom_${idx}"><option value="SAR" ${r.currency==="SAR"?"selected":""}>SAR</option><option value="YER" ${r.currency==="YER"?"selected":""}>YER</option></select>` : (r.paidFromCustody || r.currency || "SAR");
+      const fxCell = canPay ? `<input id="payFx_${idx}" type="number" step="0.01" value="${settings.fxRate||1}" style="width:75px;">` : (r.paidFxRate || "-");
+      const methodCell = canPay ? `<select id="payMethod_${idx}"><option value="نقدي">نقدي</option><option value="إيداع">إيداع</option><option value="حوالة">حوالة</option></select>` : (r.payMethod || "-");
+      const refCell = canPay ? `<input id="payRef_${idx}" placeholder="رقم المرجع" style="width:95px;">` : (r.payRef || "-");
+      const dateCell = canPay ? `<input id="paidDate_${idx}" type="date" value="${new Date().toISOString().slice(0,10)}">` : (r.paidDate || "-");
+      const paidCell = canPay ? `<input id="paidAmount_${idx}" type="number" step="0.01" value="${Number(r.amount||0)}" style="width:95px;">` : fmtMoney(r.paidAmount ?? r.amount ?? 0, r.currency);
+      return `<tr><td>${r.id}</td><td>${r.item}</td><td>${r.supplier}</td><td>${fmtMoney(r.amount,r.currency)}</td><td>${fromCell}</td><td>${fxCell}</td><td>${methodCell}</td><td>${refCell}</td><td>${dateCell}</td><td>${paidCell}</td><td><span class="status-pill ${cls}">${txt}</span></td><td>${canPay?`<button onclick="payInvoice(${idx})">صرف</button>`:'<span class="st-locked">مقفل 🔒</span>'}</td></tr>`;
+    }).join("");
+
+    arcReqId.innerHTML = requests.filter(r => !isRequestArchived(r.id)).map(r => `<option value="${r.id}">${r.id} - ${r.item}</option>`).join("") || `<option value="">لا توجد طلبات غير مؤرشفة</option>`;
+
+    repTotalReq.textContent = requests.length;
+    repAuditSAR.textContent = fmtMoney(auditSAR,"SAR"); repAuditYER.textContent = fmtMoney(auditYER,"YER");
+    repPaySAR.textContent = fmtMoney(paySAR,"SAR"); repPayYER.textContent = fmtMoney(payYER,"YER");
+    repPaidSAR.textContent = fmtMoney(paidSAR,"SAR"); repPaidYER.textContent = fmtMoney(paidYER,"YER");
+    repRequestsBody.innerHTML = requests.map(r => {
+      const [cls, txt] = STATUS_TEXT[r.status] || ["", r.status];
+      return `<tr><td>${r.id}</td><td>${r.date}</td><td>${r.item}</td><td>${r.unit}</td><td>${r.supplier||"-"}</td><td>${fmtMoney(r.amount,r.currency)}</td><td>${r.paidFromCustody||"-"}</td><td>${r.paidFxRate||"-"}</td><td>${r.payMethod||"-"}</td><td>${r.payRef||"-"}</td><td>${r.paidDate||"-"}</td><td><span class="status-pill ${cls}">${txt}</span></td></tr>`;
+    }).join("");
+
+    const itemMap = {};
+    requests.filter(r => r.status !== "rejected").forEach(r => {
+      const q = Number(r.qtyApp || r.qtyReq || 0);
+      if (!itemMap[r.item]) itemMap[r.item] = { total: 0, units: {} };
+      itemMap[r.item].total += q;
+      itemMap[r.item].units[r.unit] = (itemMap[r.item].units[r.unit] || 0) + q;
+    });
+    repItemsBody.innerHTML = Object.entries(itemMap).map(([name, d]) => {
+      const uText = Object.entries(d.units).map(([u, q]) => `${u}: ${q}`).join(" | ");
+      return `<tr><td><b>${name}</b></td><td>${d.total}</td><td>${uText}</td></tr>`;
+    }).join("") || `<tr><td colspan="3">-</td></tr>`;
+
+    refreshRequestDropdowns();
+  }
+
+  loadStorageConfig(); loadLocalFallback(); showMode(workMode);
+  reqDate.value = new Date().toISOString().slice(0, 10);
+  qDate.value = new Date().toISOString().slice(0, 10);
+  pettyDate.value = new Date().toISOString().slice(0, 10);
+  issDate.value = new Date().toISOString().slice(0, 10);
+  refreshRequestDropdowns(); applyPermissions(); renderAll();
+  if (workMode !== "local") loadFromActiveBackend();
+  setInterval(() => { if (workMode !== "local") loadFromActiveBackend(); }, 7000);
+
+  // === إضافات v17.1.4 (عدم حذف أي ميزة سابقة) ===
+  DEFAULT_PASSWORDS.tech = "8888008";
+  DEFAULT_PASSWORDS.finance = "9999009";
+  rolePasswords = { ...DEFAULT_PASSWORDS, ...rolePasswords };
+  ROLE_LABELS.tech = "المدير الفني";
+  ROLE_LABELS.finance = "المدير المالي";
+  ROLE_TABS.tech = ["dashboard","requests","catalog","inventory","movements","reports"];
+  ROLE_TABS.finance = ["dashboard","requests","quotes","petty","leader","accounting","treasury","reports"];
+
+  let lastSyncAtText = localStorage.getItem("v17_1_last_sync") || "لم تتم بعد";
+  let versionHistory = [];
+  try { versionHistory = JSON.parse(localStorage.getItem("v17_1_versions") || "[]"); } catch (e) { versionHistory = []; }
+  let pendingGateCallback = null;
+  let pendingLeaderTechIndex = null;
+
+  function updateSyncTimeDisplay(msg) {
+    if (msg) {
+      lastSyncAtText = msg;
+      localStorage.setItem("v17_1_last_sync", msg);
+    }
+    const el = document.getElementById("lastSyncTime");
+    if (el) el.textContent = `آخر مزامنة: ${lastSyncAtText}`;
+  }
+
+  function recordLocalVersion(label) {
+    try {
+      const snap = getSnapshot();
+      const entry = {
+        id: "VER-" + Date.now(),
+        label: label || "نسخة تلقائية",
+        time: new Date().toISOString().replace("T", " ").slice(0, 19),
+        role: ROLE_LABELS[currentRole] || currentRole,
+        mode: workMode,
+        requestsCount: requests.length,
+        data: snap
+      };
+      versionHistory.unshift(entry);
+      if (versionHistory.length > 20) versionHistory = versionHistory.slice(0, 20);
+      localStorage.setItem("v17_1_versions", JSON.stringify(versionHistory));
+    } catch (e) {}
+  }
+
+  function openRoleGateModal(targetRole, title, desc, onSuccess) {
+    pendingGateCallback = onSuccess;
+    document.getElementById("roleGateTitle").textContent = title || `تحقق كلمة مرور (${ROLE_LABELS[targetRole] || targetRole})`;
+    document.getElementById("roleGateDesc").textContent = desc || "أدخل كلمة المرور الخاصة بالدور للمتابعة.";
+    const inp = document.getElementById("roleGateInput");
+    inp.value = "";
+    document.getElementById("roleGateConfirmBtn").onclick = function() {
+      const entered = inp.value.trim();
+      const valid = entered === rolePasswords[targetRole] || entered === rolePasswords.admin;
+      if (!valid) return alert("كلمة المرور غير صحيحة.");
+      const cb = pendingGateCallback;
+      closeRoleGateModal();
+      if (typeof cb === "function") cb(entered === rolePasswords.admin ? "admin" : targetRole);
+    };
+    document.getElementById("roleGateModal").style.display = "flex";
+    inp.focus();
+  }
+  function closeRoleGateModal() {
+    pendingGateCallback = null;
+    document.getElementById("roleGateModal").style.display = "none";
+  }
+
+  function openLeaderTechModal(idx) {
+    const r = requests[idx];
+    if (!r) return;
+    const doOpen = () => {
+      pendingLeaderTechIndex = idx;
+      document.getElementById("leaderTechReqInfo").textContent = `الطلب: ${r.id} — الصنف: ${r.item} (الكمية: ${r.qtyReq})`;
+      document.getElementById("leaderNeedTechCheck").checked = r.needsTechReview !== false;
+      document.getElementById("leaderTechModal").style.display = "flex";
+    };
+    if (["leader", "admin"].includes(currentRole)) return doOpen();
+    openRoleGateModal("leader", "تفعيل زر القائد (كلمة مرور القائد)", "يتطلب إدخال كلمة مرور القائد العام لتفعيل أو تعطيل مراجعة المدير الفني.", () => doOpen());
+  }
+  function closeLeaderTechModal() {
+    pendingLeaderTechIndex = null;
+    document.getElementById("leaderTechModal").style.display = "none";
+  }
+  function confirmLeaderTechSetting() {
+    const idx = pendingLeaderTechIndex;
+    const r = requests[idx];
+    if (!r) return;
+    const needTech = document.getElementById("leaderNeedTechCheck").checked;
+    r.needsTechReview = needTech;
+    if (!needTech) {
+      r.techApproved = true;
+      r.techBy = "مستثنى بقرار القائد";
+    } else if (!r.techApproved) {
+      r.techApproved = false;
+    }
+    logAudit("تفعيل مراجعة المدير الفني", `${r.id}: ${needTech ? "مطلوب موافقة المدير الفني" : "غير مطلوب"}`);
+    closeLeaderTechModal();
+    saveAll(true);
+  }
+
+  function techApproveRequest(idx, urgency) {
+    const r = requests[idx];
+    if (!r) return;
+    const executeTech = (actorRole) => {
+      r.needsTechReview = true;
+      r.techApproved = true;
+      r.urgency = urgency; // 'urgent' | 'defer'
+      r.techBy = ROLE_LABELS[actorRole] || "المدير الفني";
+      r.techAt = new Date().toISOString().replace("T", " ").slice(0, 16);
+      logAudit("موافقة المدير الفني", `${r.id} — الحالة: ${urgency === "urgent" ? "ضروري" : "يحتمل التأجيل"}`);
+      saveAll(true);
+    };
+    if (["tech", "admin"].includes(currentRole)) return executeTech(currentRole);
+    openRoleGateModal("tech", "دخول المدير الفني", "أدخل كلمة مرور المدير الفني لتفعيل الموافقة وتحديد حالة الطلب (ضروري / يحتمل التأجيل).", (actor) => executeTech(actor));
+  }
+
+  function financeOpinionRequest(idx, allowBudget) {
+    const r = requests[idx];
+    if (!r) return;
+    const executeFinance = (actorRole) => {
+      r.financeBudgetOk = Boolean(allowBudget); // رأي استشاري فقط — القرار للقائد
+      r.financeBy = ROLE_LABELS[actorRole] || "المدير المالي";
+      r.financeAt = new Date().toISOString().replace("T", " ").slice(0, 16);
+      logAudit("رأي المدير المالي (استشاري)", `${r.id}: ${allowBudget ? "الميزانية تسمح" : "الميزانية لا تسمح"} — القرار للقائد`);
+      saveAll(true);
+    };
+    if (["finance", "admin"].includes(currentRole)) return executeFinance(currentRole);
+    openRoleGateModal("finance", "دخول المدير المالي", "أدخل كلمة مرور المدير المالي لإبداء الرأي حول الميزانية (مجرد رأي والقرار للقائد).", (actor) => executeFinance(actor));
+  }
+
+  const _origLeaderApprove = leaderApprove;
+  leaderApprove = function(i, mode) {
+    const r = requests[i];
+    if (r && mode !== "reject" && r.needsTechReview && !r.techApproved) {
+      return alert("هذا الطلب مفعّل له موافقة المدير الفني؛ يجب دخول المدير الفني وتفعيله وتحديد حالة الطلب أولاً.");
+    }
+    return _origLeaderApprove(i, mode);
+  };
+
+  function openRestoreModal() {
+    renderRestoreModalList();
+    document.getElementById("restoreModal").style.display = "flex";
+  }
+  function closeRestoreModal() {
+    document.getElementById("restoreModal").style.display = "none";
+  }
+  function renderRestoreModalList() {
+    const box = document.getElementById("restoreVersionList");
+    if (!box) return;
+    if (!versionHistory.length) {
+      box.innerHTML = `<div class="warn-box">لا توجد نسخ محفوظة في سجل الاستعادة بعد. سيتم حفظ نسخة تلقائياً عند كل مزامنة أو تعديل.</div>`;
+      return;
+    }
+    box.innerHTML = versionHistory.map((v, idx) => `
+      <div class="ver-card">
+        <div>
+          <div><b>${v.label}</b> <span style="color:#64748b;font-size:0.78rem;">(${v.id})</span></div>
+          <div style="font-size:0.78rem;color:#475569;">الوقت: ${v.time} | الدور: ${v.role} | الوضع: ${v.mode} | الطلبات: ${v.requestsCount}</div>
+        </div>
+        <button class="btn-purple" onclick="restoreVersionByIndex(${idx})">استعادة هذه النسخة</button>
+      </div>
+    `).join("");
+  }
+  function restoreVersionByIndex(idx) {
+    const v = versionHistory[idx];
+    if (!v || !v.data) return;
+    if (!confirm(`هل أنت متأكد من استعادة النسخة (${v.time} - ${v.label})؟`)) return;
+    applySnapshot(v.data, false);
+    logAudit("استعادة نسخة محددة", `${v.id} بتاريخ ${v.time}`);
+    saveLocalFallback();
+    updateSyncTimeDisplay(new Date().toISOString().replace("T", " ").slice(0, 19) + " (استعادة)");
+    closeRestoreModal();
+    applyPermissions();
+    renderAll();
+    alert("تمت استعادة النسخة المختارة بنجاح.");
+  }
+  async function fetchDriveVersionForModal() {
+    const url = (backupConfig.webhookUrl || "").trim();
+    if (!url || !url.includes("/exec")) return alert("أدخل رابط /exec أولاً.");
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      const txt = await res.text();
+      const json = JSON.parse(txt);
+      const payload = json?.backup || json?.data || json;
+      const snap = payload?.backup || payload;
+      if (!snap || typeof snap !== "object") throw new Error("بيانات فارغة");
+      versionHistory.unshift({
+        id: "DRV-" + Date.now(),
+        label: "نسخة من Google Drive",
+        time: new Date().toISOString().replace("T", " ").slice(0, 19),
+        role: "Drive",
+        mode: "internet",
+        requestsCount: Array.isArray(snap.requests) ? snap.requests.length : 0,
+        data: snap
+      });
+      localStorage.setItem("v17_1_versions", JSON.stringify(versionHistory.slice(0, 20)));
+      renderRestoreModalList();
+      alert("تم جلب نسخة Drive وإضافتها لقائمة الاختيار.");
+    } catch (e) {
+      alert("تعذر جلب نسخة Drive مباشرة من المتصفح. يمكنك استخدام «استيراد نسخة محلية (JSON)».");
+    }
+  }
+
+  const _origSaveAll = saveAll;
+  saveAll = async function(notifyIfFail = false) {
+    recordLocalVersion("حفظ تلقائي");
+    const res = await _origSaveAll(notifyIfFail);
+    updateSyncTimeDisplay(new Date().toISOString().replace("T", " ").slice(0, 19));
+    return res;
+  };
+
+  const _origLoadFromActiveBackend = loadFromActiveBackend;
+  loadFromActiveBackend = async function(manual = false) {
+    const ok = await _origLoadFromActiveBackend(manual);
+    if (ok) {
+      recordLocalVersion("مزامنة سحابية/سيرفر");
+      updateSyncTimeDisplay(new Date().toISOString().replace("T", " ").slice(0, 19));
+    }
+    return ok;
+  };
+
+  const _origSyncNow = syncNow;
+  syncNow = async function() {
+    await _origSyncNow();
+    recordLocalVersion("مزامنة يدوية");
+    updateSyncTimeDisplay(new Date().toISOString().replace("T", " ").slice(0, 19));
+  };
+
+  const _origRenderAll = renderAll;
+  renderAll = function() {
+    _origRenderAll();
+    updateSyncTimeDisplay();
+
+    // تحديث جدول الطلبات لإضافة أعمدة وأزرار: تفعيل القائد، المدير الفني (ضروري/يحتمل التأجيل)، المدير المالي (رأي استشاري)
+    requestsBody.innerHTML = requests.map((r, i) => {
+      const [cls, txt] = STATUS_TEXT[r.status] || ["", r.status];
+      const locked = isRequestArchived(r.id) || r.status === "paid";
+      const needTech = r.needsTechReview !== false;
+      const techBadge = !needTech
+        ? `<span class="tech-ok">غير مطلوب</span>`
+        : (r.techApproved ? `<span class="tech-ok">معتمد ✓ (${r.techBy || "فني"})</span>` : `<span class="tech-wait">بانتظار الفني</span>`);
+      const urgBadge = r.urgency === "urgent"
+        ? `<span class="urg-urgent">ضروري</span>`
+        : (r.urgency === "defer" ? `<span class="urg-defer">يحتمل التأجيل</span>` : `<span style="color:#64748b;">-</span>`);
+      const finBadge = r.financeBudgetOk === true
+        ? `<span class="fin-yes">الميزانية تسمح (رأي)</span>`
+        : (r.financeBudgetOk === false ? `<span class="fin-no">لا تسمح (رأي)</span>` : `<span style="color:#64748b;">لم يُبدَ رأي</span>`);
+
+      const techBtns = (!locked && needTech)
+        ? `<div style="margin-top:4px;display:flex;gap:3px;justify-content:center;flex-wrap:wrap;">
+             <button type="button" class="btn-blue" style="padding:3px 6px;font-size:0.72rem;" onclick="techApproveRequest(${i},'urgent')">فني: ضروري</button>
+             <button type="button" class="btn-warn" style="padding:3px 6px;font-size:0.72rem;" onclick="techApproveRequest(${i},'defer')">فني: تأجيل</button>
+           </div>` : "";
+      const finBtns = !locked
+        ? `<div style="margin-top:4px;display:flex;gap:3px;justify-content:center;flex-wrap:wrap;">
+             <button type="button" style="padding:3px 6px;font-size:0.72rem;" onclick="financeOpinionRequest(${i},true)">مالي: تسمح</button>
+             <button type="button" class="btn-danger" style="padding:3px 6px;font-size:0.72rem;" onclick="financeOpinionRequest(${i},false)">مالي: لا</button>
+           </div>` : "";
+      const leaderTechBtn = !locked
+        ? `<div style="margin-top:4px;"><button type="button" class="btn-purple" style="padding:3px 6px;font-size:0.72rem;" onclick="openLeaderTechModal(${i})">قائد: تفعيل الفني</button></div>` : "";
+
+      let act = "";
+      if (r.status === "pending" && hasReqApprovePerm()) {
+        act = `<button onclick="leaderApprove(${i},'full')">موافقة</button> <button class="btn-warn" onclick="leaderApprove(${i},'partial')">جزئية</button> <button class="btn-danger" onclick="leaderApprove(${i},'reject')">رفض</button>`;
+      } else if (locked) {
+        act = `<span class="st-locked">مقفل 🔒</span>`;
+      } else {
+        act = r.approvedBy || "-";
+      }
+      act += leaderTechBtn;
+
+      return `<tr>
+        <td>${r.id}</td><td>${r.date}</td><td>${r.category}</td><td>${r.item}${isItemExcluded(r.item)?" [مستبعد]":""}</td>
+        <td>${r.woundedName||"-"}</td><td>${r.qtyReq}</td><td>${r.qtyApp||"-"}</td><td>${r.unit}</td><td>${getStockAvail(r.item)}</td>
+        <td>${techBadge}${techBtns}</td>
+        <td>${urgBadge}</td>
+        <td>${finBadge}${finBtns}</td>
+        <td><span class="status-pill ${cls}">${txt}</span></td>
+        <td>${act}</td>
+      </tr>`;
+    }).join("");
+
+    // تحديث قائمة النسخ المحلية في تبويب النسخ الاحتياطي
+    const snapBox = document.getElementById("localSnapshotsList");
+    if (snapBox) {
+      if (!versionHistory.length) {
+        snapBox.innerHTML = `<div style="color:#64748b;font-size:0.84rem;">لا توجد نسخ محفوظة بعد.</div>`;
+      } else {
+        snapBox.innerHTML = versionHistory.slice(0, 8).map((v, idx) => `
+          <div class="ver-card">
+            <div><b>${v.label}</b> — <span style="font-size:0.8rem;color:#475569;">${v.time} (${v.role})</span></div>
+            <button class="btn-purple" style="padding:4px 9px;font-size:0.78rem;" onclick="restoreVersionByIndex(${idx})">استعادة</button>
+          </div>
+        `).join("");
+      }
+    }
+  };
+
+  if (!versionHistory.length) {
+    recordLocalVersion("نسخة أولية");
+  }
+  renderAll();
+
+</script>
+</body>
+</html>
